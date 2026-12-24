@@ -49,7 +49,17 @@ export default function GadaScene({ reducedMotion, onContextLost }: GadaScenePro
       <PerformanceMonitor onDecline={() => setMaxDpr(LOW_DPR)} />
       <ambientLight intensity={lighting.ambient} color="#ffd9b0" />
       <Reflections key={lightId} lighting={lighting} />
-      <GadaRig animate={!reducedMotion} theme={theme} lighting={lighting}>
+      <GadaRig
+        animate={!reducedMotion}
+        theme={theme}
+        lighting={lighting}
+        rival={
+          <>
+            <GadaModel />
+            <Aura color={lighting.aura} opacity={theme.auraOpacity} size={theme.auraSize} />
+          </>
+        }
+      >
         <GadaModel />
         <Aura color={lighting.aura} opacity={theme.auraOpacity} size={theme.auraSize} />
       </GadaRig>

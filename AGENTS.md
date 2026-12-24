@@ -1,0 +1,54 @@
+# Notes for agents
+
+Read this before changing anything. It should save you from reading the whole codebase.
+The reasoning behind past choices is in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## What this is
+
+A one-page portfolio with a Hanuman Ji inspired identity: obsidian, saffron and gold, and a 3D Gada.
+Vite, React, strict TypeScript, Tailwind CSS, React Three Fiber, GSAP ScrollTrigger and Lenis.
+
+## Reference site
+
+The V3 motion design follows <https://flareshoot.com/>
+(<https://www.awwwards.com/sites/flareshoot#info>). Look at it before building anything it inspired.
+Reproduce behaviour with our own code, colours and wording. Never copy its code, assets or text.
+
+## Commands
+
+```bash
+npm run dev      # http://localhost:5173
+npm test         # Vitest
+npm run lint     # oxlint
+npm run build    # type-check and build
+```
+
+## Map
+
+| Area | Where |
+|---|---|
+| Page order | `src/App.tsx` |
+| Hero: two Gadas cross in an X, burst into light | `src/sections/Hero.tsx`, `src/war/` |
+| Shatter section: glass inbox, Gada strike, manuscript card | `src/sections/Storm.tsx`, `src/storm/` |
+| Webs with राम and ॐ | `src/web/` |
+| The one 3D scene, and how the Gada is posed | `src/components/scene/` (`GadaRig.tsx`) |
+| Gada pose for the other sections | `src/scroll/choreography.ts` |
+| Navbar and snapshot jump | `src/components/Header.tsx`, `src/components/nav/` |
+| Sounds, all synthesised | `src/audio/` |
+| Editable content | `src/data/`, `src/storm/content.ts`, `src/war/content.ts` |
+
+## Rules that must hold
+
+- One `<Canvas>` only, DPR capped, capped particles, no shadow maps on everything.
+- 60 FPS on a GTX 1650 is the target.
+- Every effect respects `prefers-reduced-motion`; WebGL failure falls back to an SVG Gada.
+- Sound is off until the visitor turns it on, so autoplay rules never throw.
+- Scroll scenes are pure timeline maths (`timeline.ts`) plus canvas and DOM layers. Change timing there and test it there.
+- Per-frame state lives in small stores outside React (`poseStore`, `warStore`, `strikeStore`).
+- Temple Brass with Forge Rim is the default look.
+
+## Keeping these notes
+
+When a decision changes how the site should look or behave, add it to `docs/DECISIONS.md` in the
+same change, and update this map if files move. The repository is public: no personal details,
+secrets or employer information in either file.

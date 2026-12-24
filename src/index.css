@@ -127,3 +127,832 @@
   font-weight: 500;
   letter-spacing: 0.04em;
 }
+
+/* ---------- navbar: floating glass pill ---------- */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem clamp(1.25rem, 4vw, 3rem);
+  pointer-events: none;
+}
+
+.site-header > * {
+  pointer-events: auto;
+}
+
+.nav-pill {
+  position: absolute;
+  left: 50%;
+  top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  border: 1px solid rgb(212 175 55 / 0.28);
+  border-top-color: rgb(212 175 55 / 0.55);
+  border-radius: 999px;
+  background: linear-gradient(165deg, rgb(255 107 0 / 0.14), rgb(20 14 10 / 0.8) 60%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgb(246 236 221 / 0.1),
+    0 0 24px rgb(255 107 0 / 0.26),
+    0 0 70px rgb(255 149 0 / 0.14),
+    0 10px 40px rgb(0 0 0 / 0.6);
+  transform: translateX(-50%);
+}
+
+.nav-link {
+  display: block;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.nav-link:hover {
+  color: var(--color-parchment);
+  background: rgb(246 236 221 / 0.08);
+}
+
+.nav-link[aria-current] {
+  color: var(--color-parchment);
+  background: rgb(246 236 221 / 0.12);
+}
+
+.nav-more {
+  position: relative;
+}
+
+.nav-dropdown {
+  position: absolute;
+  top: calc(100% + 0.9rem);
+  right: 0;
+  min-width: 13rem;
+  padding: 0.5rem;
+  border: 1px solid rgb(212 175 55 / 0.25);
+  border-radius: 1.1rem;
+  background: rgb(20 14 10 / 0.94);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.7);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+}
+
+/* Bridges the gap so the pointer can travel from the button to the menu. */
+.nav-dropdown::before {
+  content: '';
+  position: absolute;
+  inset: -0.9rem 0 auto;
+  height: 0.9rem;
+}
+
+.nav-more.is-open .nav-dropdown,
+.nav-more:hover .nav-dropdown,
+.nav-more:focus-within .nav-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.nav-cta {
+  padding: 0.65rem 1.25rem;
+}
+
+.nav-toggle {
+  display: none;
+  padding: 0.55rem 1rem;
+  border: 1px solid rgb(212 175 55 / 0.45);
+  border-radius: 999px;
+  background: rgb(20 14 10 / 0.8);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@media (max-width: 1099px) {
+  .nav-cta {
+    display: none;
+  }
+
+  .nav-toggle {
+    display: block;
+  }
+
+  .nav-pill {
+    background: rgb(20 14 10 / 0.97);
+    left: auto;
+    right: 1rem;
+    top: 4.5rem;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 13rem;
+    border-radius: 1.25rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.28s ease, transform 0.35s ease, visibility 0.28s;
+  }
+
+  .nav-pill.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .nav-more-button {
+    display: none;
+  }
+
+  .nav-dropdown {
+    position: static;
+    min-width: 0;
+    padding: 0.4rem 0 0;
+    border: 0;
+    border-top: 1px solid rgb(212 175 55 / 0.18);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    visibility: inherit;
+    transform: none;
+  }
+}
+
+/* ---------- section snapshot ---------- */
+.aperture {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+}
+
+.snapshot {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  pointer-events: none;
+}
+
+/* Out of focus, racks sharp, hunts once, locks. */
+.snapshot-rack {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(12px);
+  animation: rack 0.85s linear both;
+  will-change: opacity;
+}
+
+.snapshot-hud {
+  position: absolute;
+  inset: 6rem clamp(0.9rem, 3.2vw, 2.5rem) clamp(0.9rem, 3.2vw, 2.5rem);
+  animation: hud 1.4s linear both;
+}
+
+.snapshot-hud i {
+  position: absolute;
+  width: clamp(18px, 2.4vw, 30px);
+  height: clamp(18px, 2.4vw, 30px);
+  border: 0 solid rgb(246 236 221 / 0.85);
+  animation: lock-border 1.4s linear both;
+}
+
+.snapshot-hud i:nth-of-type(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.snapshot-hud i:nth-of-type(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.snapshot-hud i:nth-of-type(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.snapshot-hud i:nth-of-type(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+.snapshot-hud span {
+  position: absolute;
+  bottom: -4px;
+  left: calc(clamp(18px, 2.4vw, 30px) + 12px);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 500 0.66rem/1 ui-monospace, monospace;
+  letter-spacing: 0.2em;
+  animation: lock-text 1.4s linear both;
+}
+
+.snapshot-hud b {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@keyframes rack {
+  0%, 22% { opacity: 1; }
+  55% { opacity: 0; }
+  63% { opacity: 0.4; }
+  72%, 100% { opacity: 0; }
+}
+
+@keyframes hud {
+  0% { opacity: 0; transform: scale(1.035); }
+  8% { opacity: 1; }
+  55%, 72% { transform: scale(1); }
+  76% { transform: scale(0.988); }
+  82% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; }
+}
+
+@keyframes lock-border {
+  0%, 70% { border-color: rgb(246 236 221 / 0.85); }
+  73%, 100% { border-color: #34d399; }
+}
+
+@keyframes lock-text {
+  0%, 70% { color: rgb(246 236 221 / 0.85); }
+  73%, 100% { color: #34d399; }
+}
+
+/* ---------- the web behind every section ---------- */
+.site-web {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+/* The hero and the storm draw their own, so this one steps back. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.war-on, .storm-net) .site-web {
+    opacity: 0;
+  }
+}
+
+/* ---------- storm: glass inbox, shatter, card ---------- */
+.storm-striking .scene-layer {
+  z-index: 15;
+}
+
+.storm {
+  position: relative;
+}
+
+.storm-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.storm-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.storm-title,
+.storm-answer {
+  position: absolute;
+  inset-inline: 1rem;
+  text-align: center;
+}
+
+.storm-title {
+  top: 20%;
+  font-size: clamp(1.9rem, 4.6vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.storm-accent {
+  background: linear-gradient(90deg, var(--color-saffron), var(--color-ember), var(--color-gold));
+  background-clip: text;
+  color: transparent;
+}
+
+.storm-answer {
+  top: 22%;
+  translate: 0 -50%;
+  opacity: 0;
+}
+
+.storm-headline {
+  font-size: clamp(2.2rem, 6vw, 5.2rem);
+  font-weight: 900;
+  line-height: 1.1;
+  background: linear-gradient(100deg, var(--color-parchment) 40%, var(--color-gold) 50%, var(--color-parchment) 60%) 100% / 300% 100%;
+  background-clip: text;
+  color: transparent;
+}
+
+.storm-sub {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  font-size: clamp(1rem, 1.6vw, 1.3rem);
+}
+
+.storm-card {
+  position: absolute;
+  top: 31%;
+  left: 50%;
+  width: min(34rem, 88vw);
+  translate: -50% 0;
+  perspective: 1600px;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.storm-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.storm-slab {
+  /* Depth of the bundle, front leaf to back leaf. */
+  --pothi-depth: 46px;
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+/* A pothi: wooden covers, palm leaves strung on two cords, the unread leaves beneath. */
+.storm-face {
+  --leaf: #d8b87e;
+  --leaf-shade: #b8915a;
+  --ink: #2c1707;
+  position: relative;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 0;
+  border-radius: 6px;
+  background: #1f1108;
+  color: var(--ink);
+  backface-visibility: hidden;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8), 0 0 70px -20px rgb(255 107 0 / 0.45);
+}
+
+.storm-face ul {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.storm-face-demo {
+  --leaf: #c6a472;
+  --leaf-shade: #9c7a4a;
+  --mark: #8f1d12;
+  transform: translateZ(calc(var(--pothi-depth) / 2));
+}
+
+.storm-face-production {
+  --leaf: #e8c98e;
+  --leaf-shade: #c59c60;
+  --mark: #a34400;
+  transform: rotateY(180deg) translateZ(calc(var(--pothi-depth) / 2));
+}
+
+/* The two string holes, then the grain of the leaf. */
+.pothi-leaf {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  margin-inline: 4px;
+  padding: 0.3rem 13%;
+  border-radius: 3px 7px 4px 6px;
+  background:
+    radial-gradient(circle at 7% 50%, #1f1108 0 4px, rgb(60 30 10 / 0.5) 5px, transparent 7px),
+    radial-gradient(circle at 93% 50%, #1f1108 0 4px, rgb(60 30 10 / 0.5) 5px, transparent 7px),
+    repeating-linear-gradient(0deg, rgb(90 56 24 / 0.13) 0 1px, transparent 1px 5px),
+    linear-gradient(90deg, var(--leaf-shade), var(--leaf) 14%, var(--leaf) 82%, var(--leaf-shade));
+  box-shadow: inset 0 0 12px rgb(80 45 15 / 0.35);
+  font-size: clamp(0.8rem, 2.2vw, 0.95rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* No two leaves sit quite square. */
+.storm-face li:nth-child(odd) {
+  margin-inline: 2px 7px;
+}
+
+.storm-face li:nth-child(even) {
+  margin-inline: 7px 2px;
+}
+
+.pothi-title {
+  justify-content: center;
+  min-height: 3.1rem;
+  font-size: clamp(1.1rem, 3.4vw, 1.5rem);
+  font-weight: 800;
+  text-align: center;
+}
+
+.pothi-title::before,
+.pothi-title::after {
+  content: '॥' / '';
+  color: var(--mark);
+}
+
+.pothi-mark {
+  flex-shrink: 0;
+  color: var(--mark);
+}
+
+.pothi-stack {
+  height: 24px;
+  margin-inline: 5px;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(0deg, #2a1709 0 1px, #8a6436 1px 2px, #5c3f1f 2px 3px),
+    #5c3f1f;
+}
+
+.pothi-board {
+  height: 14px;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(2deg, rgb(20 8 2 / 0.35) 0 1px, transparent 1px 7px),
+    linear-gradient(180deg, #7a4a22, #4a2a11 55%, #2c1809);
+  box-shadow: inset 0 1px 0 rgb(255 214 150 / 0.3);
+}
+
+/* Cotton cord through the holes, tied off under the bottom cover. */
+.pothi-cord {
+  position: absolute;
+  top: 0;
+  bottom: -14px;
+  width: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(35deg, #efe0c0 0 2px, #b59f76 2px 4px);
+  box-shadow: 1px 1px 2px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+
+.pothi-cord::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: -4px;
+  width: 11px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d8c59c;
+  box-shadow: inset 0 -2px 2px rgb(80 50 20 / 0.5);
+}
+
+.pothi-cord-left {
+  left: 7%;
+}
+
+.pothi-cord-right {
+  right: 7%;
+}
+
+/* The page edges seen as the book turns. */
+.pothi-side {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: var(--pothi-depth);
+  background:
+    repeating-linear-gradient(90deg, #2a1709 0 1px, #b08a54 1px 2px, #7a5a30 2px 4px),
+    #7a5a30;
+  box-shadow: inset 0 0 14px rgb(20 8 2 / 0.7);
+}
+
+.pothi-side-left {
+  left: calc(var(--pothi-depth) / -2);
+  transform: rotateY(-90deg);
+}
+
+.pothi-side-right {
+  right: calc(var(--pothi-depth) / -2);
+  transform: rotateY(90deg);
+}
+
+/* The narrowest phones: drop the flourishes so the title keeps to two lines. */
+@media (max-width: 359px) {
+  .pothi-title::before,
+  .pothi-title::after {
+    content: none;
+  }
+}
+
+/* Short screens: thinner leaves first, then the whole book made smaller. */
+@media (max-height: 700px) {
+  .pothi-leaf {
+    min-height: 2rem;
+    padding-block: 0.15rem;
+  }
+
+  .pothi-title {
+    min-height: 2.4rem;
+  }
+
+  .pothi-stack {
+    height: 12px;
+  }
+
+  .pothi-board {
+    height: 10px;
+  }
+
+  .storm-card {
+    transform-origin: 50% 0;
+    scale: 0.92;
+  }
+}
+
+@media (max-height: 600px) {
+  .storm-card {
+    scale: 0.82;
+  }
+}
+
+/* A phone on its side. */
+@media (max-height: 480px) {
+  .storm-card {
+    scale: 0.6;
+  }
+}
+
+/* Reduced motion: no canvas, the headline and card simply sit there. */
+.storm-static .storm-stage {
+  position: static;
+  height: auto;
+  padding-block: 6rem;
+}
+
+.storm-static .storm-answer,
+.storm-static .storm-card {
+  position: static;
+  translate: none;
+  scale: none;
+  opacity: 1;
+  visibility: visible;
+}
+
+.storm-static .storm-slab {
+  transform: rotateY(180deg);
+}
+
+.storm-static .storm-slab.is-flipped {
+  transform: rotateY(360deg);
+}
+
+.storm-static .storm-card {
+  margin: 2rem auto 0;
+}
+
+/* ---------- hero: the battle ---------- */
+.war {
+  position: relative;
+}
+
+.war-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.war-canvas,
+.war-callouts {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.war-callouts span {
+  position: absolute;
+  opacity: 0;
+  white-space: nowrap;
+  font: 500 0.7rem/1 ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-parchment);
+}
+
+.war-callouts span::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.9rem;
+  border-radius: 50%;
+  background: var(--color-parchment);
+  box-shadow: 0 0 8px 3px rgb(255 107 0 / 0.8);
+}
+
+.war-text {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 5.5rem 1.5rem 3.5rem;
+  text-align: center;
+  /* Keeps the words readable where a Gada passes behind them. */
+  background: radial-gradient(42% 46% at 50% 50%, rgb(10 7 5 / 0.72), transparent 75%);
+}
+
+.war-eyebrow {
+  font: 500 0.75rem/1.4 ui-monospace, monospace;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.war-title {
+  font-size: clamp(2.4rem, 6.4vw, 6rem);
+  font-weight: 900;
+  line-height: 1.06;
+  text-shadow: 0 4px 30px rgb(0 0 0 / 0.85);
+}
+
+.war-title span {
+  display: block;
+  background: linear-gradient(90deg, var(--color-saffron), var(--color-ember), var(--color-gold));
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+.war-sub {
+  max-width: 34rem;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  color: var(--color-parchment);
+}
+
+.war-trust {
+  font: 600 0.72rem/1.4 ui-monospace, monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ember);
+}
+
+.war-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.war-sound:hover {
+  color: var(--color-saffron);
+}
+
+.war-scroll {
+  position: absolute;
+  bottom: 1.1rem;
+  font: 500 0.65rem/1 ui-monospace, monospace;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.war-scroll::after {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 1.6rem;
+  margin: 0.5rem auto 0;
+  background: linear-gradient(var(--color-saffron), transparent);
+  animation: scroll-line 1.8s ease-in-out infinite;
+  transform-origin: top;
+}
+
+@keyframes scroll-line {
+  0% { transform: scaleY(0); }
+  60% { transform: scaleY(1); }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+.war-hud {
+  position: absolute;
+  inset: 6rem clamp(0.9rem, 3.2vw, 2.5rem) clamp(0.9rem, 3.2vw, 2.5rem);
+  pointer-events: none;
+  font: 500 0.66rem/1 ui-monospace, monospace;
+  letter-spacing: 0.2em;
+  color: rgb(246 236 221 / 0.55);
+  animation: hud-in 0.6s 1.15s ease both;
+}
+
+.war-hud i {
+  position: absolute;
+  width: clamp(18px, 2.4vw, 30px);
+  height: clamp(18px, 2.4vw, 30px);
+  border: 0 solid rgb(246 236 221 / 0.5);
+}
+
+.war-hud i:nth-of-type(1) { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+.war-hud i:nth-of-type(2) { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+.war-hud i:nth-of-type(3) { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+.war-hud i:nth-of-type(4) { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+
+.war-hud span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+}
+
+.war-hud-tl { top: 12px; left: 40px; }
+.war-hud-tr { top: 12px; right: 40px; }
+.war-hud-bl { bottom: -4px; left: 40px; }
+.war-hud-br { bottom: -4px; right: 40px; }
+.war-hud em { font-style: normal; color: #34d399; }
+
+.war-hud b {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff3b3b;
+  box-shadow: 0 0 10px rgb(255 59 59 / 0.8);
+  animation: rec-blink 1.6s steps(2, start) infinite;
+}
+
+@keyframes rec-blink {
+  to { visibility: hidden; }
+}
+
+@keyframes hud-in {
+  from { opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  .war-hud .war-hud-tr,
+  .war-hud .war-hud-br,
+  .war-callouts {
+    display: none;
+  }
+}
+
+.war-flash,
+.war-white {
+  position: fixed;
+  /* Under the navbar, over everything else. */
+  z-index: 18;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.war-flash {
+  top: 0;
+  left: 0;
+  width: 260vmax;
+  height: 260vmax;
+  margin: -130vmax 0 0 -130vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #fff8ec 0%, rgb(255 236 200 / 0.94) 9%, rgb(255 170 60 / 0.9) 22%, rgb(255 107 0 / 0.75) 40%, rgb(120 45 0 / 0.5) 58%, transparent 74%);
+  will-change: transform, opacity;
+}
+
+.war-white {
+  inset: 0;
+  background: #f2e6d2;
+}
+
+/* The next section waits behind the hero, and starts exactly as the light clears. */
+.war + .storm {
+  margin-top: -100svh;
+}
+
+.war + .storm-static {
+  margin-top: 0;
+}
+
+.war-on .storm-stage {
+  visibility: hidden;
+}
+
+.storm-static .storm-stage {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .war-scroll::after,
+  .war-hud,
+  .war-hud b {
+    animation: none;
+  }
+}

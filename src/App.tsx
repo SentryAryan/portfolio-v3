@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useAudio } from './audio/useAudio'
 import { Header } from './components/Header'
+import { useSectionLinks } from './components/nav/useSectionLinks'
 import { SceneBackdrop } from './components/scene/SceneBackdrop'
 import { StudioPanel } from './components/StudioPanel'
 import { Telemetry } from './components/Telemetry'
@@ -10,8 +11,10 @@ import { About } from './sections/About'
 import { Contact } from './sections/Contact'
 import { Hero } from './sections/Hero'
 import { Projects } from './sections/Projects'
+import { Storm } from './sections/Storm'
 import { TechStack } from './sections/TechStack'
 import { useLook, useSettings } from './settings/store'
+import { SiteWeb } from './web/SiteWeb'
 
 export default function App() {
   const reducedMotion = useReducedMotion()
@@ -19,6 +22,7 @@ export default function App() {
   const { theme } = useLook()
   useScrollExperience(reducedMotion, theme)
   useAudio()
+  useSectionLinks(reducedMotion)
 
   useEffect(() => {
     document.documentElement.dataset.theme = themeId
@@ -29,10 +33,12 @@ export default function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:bg-saffron focus:px-4 focus:py-2 focus:text-obsidian">
         Skip to content
       </a>
+      <SiteWeb reducedMotion={reducedMotion} theme={themeId} />
       <SceneBackdrop reducedMotion={reducedMotion} />
       <Header />
       <main id="main" className="relative z-10">
         <Hero />
+        <Storm />
         <About />
         <Projects />
         <TechStack />

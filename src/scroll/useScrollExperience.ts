@@ -5,6 +5,7 @@ import Lenis from 'lenis'
 import type { Theme } from '../config/themes'
 import { KEYFRAMES, resolveStops, samplePose, type SectionBox, type SectionId, type Stop } from './choreography'
 import { poseStore } from './poseStore'
+import { scroller } from './scroller'
 import { scrollState } from './scrollState'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -28,7 +29,7 @@ export function useScrollExperience(reducedMotion: boolean, theme: Theme): void 
     if (reducedMotion) {
       poseStore.set(KEYFRAMES[0].pose)
       const trigger = ScrollTrigger.create({
-        trigger: '#about',
+        trigger: '#storm',
         start: 'top 60%',
         end: 'max',
         toggleClass: { targets: document.documentElement, className: 'past-hero' },
@@ -39,7 +40,8 @@ export function useScrollExperience(reducedMotion: boolean, theme: Theme): void 
       }
     }
 
-    const lenis = new Lenis({ autoRaf: false, anchors: true, lerp: theme.lerp })
+    const lenis = new Lenis({ autoRaf: false, lerp: theme.lerp })
+    scroller.attach(lenis)
     const tick = (seconds: number) => lenis.raf(seconds * 1000)
     lenis.on('scroll', () => {
       scrollState.report(lenis.velocity)
@@ -84,6 +86,7 @@ export function useScrollExperience(reducedMotion: boolean, theme: Theme): void 
       context.revert()
       gsap.ticker.remove(tick)
       gsap.ticker.lagSmoothing(500, 33) // GSAP's defaults
+      scroller.attach(null)
       lenis.destroy()
     }
   }, [reducedMotion, theme])

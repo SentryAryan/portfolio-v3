@@ -1,5 +1,6 @@
 import type { AudioId, ClickId } from '../config/options'
 import { createCooldown, isAudioType, velocityToMix } from './math'
+import { playEffect, type Effect } from './effects'
 
 const LOOP_FILES = ['/audio/drone-loop.ogg', '/audio/drone-loop.mp3']
 const CLICK_FILE = '/audio/click.mp3'
@@ -137,6 +138,13 @@ export class AudioEngine {
     const now = this.context.currentTime
     this.filter.frequency.setTargetAtTime(cutoff, now, 0.25)
     this.musicGain.gain.setTargetAtTime(MUSIC_LEVEL * swell, now, 0.35)
+  }
+
+  /** A one-off battle sound; silent while sound is off. */
+  effect(name: Effect): void {
+    const context = this.context
+    if (!context || !this.enabled || this.hidden) return
+    playEffect(context, this.master, name)
   }
 
   /** Short metallic bell, rate-limited per clicked element. */

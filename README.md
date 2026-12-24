@@ -61,3 +61,14 @@ Optional; see `public/audio/README.txt`.
 
 - **Reduced motion:** no smooth scroll, spin, embers or choreography; the Gada stays still and dims behind text.
 - **No WebGL or lost context:** a static SVG Gada replaces the canvas.
+
+## V3: navbar, section snapshot and shatter
+
+- **Navbar** (`src/components/Header.tsx`): floating pill with a More menu; folds into a Menu button under 1100px.
+- **Snapshot jumps** (`src/components/nav/`): navbar links close an aperture, jump, then open with a focus pull. Off with reduced motion.
+- **Shatter section** (`src/sections/Storm.tsx`, `src/storm/`): edit the messages, headline and card text in `src/storm/content.ts`, and the timing in `src/storm/timeline.ts`.
+- **Hero battle** (`src/sections/Hero.tsx`, `src/war/`): two Gadas collide on scroll, burst into light and release into the shatter section. Callout text is in `src/war/content.ts`, timing and positions in `src/war/timeline.ts`.
+- **Battle sounds** (`src/audio/effects.ts`): synthesised clash, strike and shatter (nagada, shankh, temple bell). They play only with sound switched on.
+- **Web** (`src/web/`): a fine web behind the whole page, with राम and ॐ at a few joints.
+
+Notes for contributors and agents are in `AGENTS.md`; past decisions are in `docs/DECISIONS.md`.
