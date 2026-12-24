@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 
-const COUNT = 100
+/** Largest count any theme asks for; fewer are drawn via drawRange. */
+const COUNT = 110
 const HEIGHT = 9
 
 const vertexShader = /* glsl */ `
@@ -59,7 +60,7 @@ const phases = attribute(COUNT, (i) => noise(i + 2000) * Math.PI * 2)
 const sizes = attribute(COUNT, (i) => 2.5 + noise(i + 3000) * 6)
 
 /** Rising sparks, animated entirely on the GPU. */
-export function Embers() {
+export function Embers({ count }: { count: number }) {
   const material = useRef<THREE.ShaderMaterial>(null)
   const pixelRatio = useThree((state) => state.viewport.dpr)
   const [uniforms] = useState(() => ({
@@ -77,7 +78,7 @@ export function Embers() {
 
   return (
     <points frustumCulled={false}>
-      <bufferGeometry>
+      <bufferGeometry drawRange={{ start: 0, count: Math.min(count, COUNT) }}>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-aSpeed" args={[speeds, 1]} />
         <bufferAttribute attach="attributes-aPhase" args={[phases, 1]} />

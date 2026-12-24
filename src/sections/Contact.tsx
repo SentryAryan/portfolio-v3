@@ -1,47 +1,58 @@
+import { useState } from 'react'
 import { ArrowUpRight, BriefcaseBusiness, Code, Mail, Phone, type LucideIcon } from 'lucide-react'
 import { SectionHeading } from '../components/SectionHeading'
-import { LINKS, PROFILE } from '../data/site'
+import { maskPhone } from '../data/phone'
+import { LINKS, PHONE_VISIBILITY, PROFILE } from '../data/site'
 
 interface Channel {
   label: string
   value: string
-  href: string | null
+  href: string
   icon: LucideIcon
 }
 
 const CHANNELS: Channel[] = [
   { label: 'GitHub', value: 'SentryAryan', href: LINKS.github, icon: Code },
   { label: 'Email', value: LINKS.email, href: `mailto:${LINKS.email}`, icon: Mail },
-  { label: 'Phone', value: LINKS.phone, href: `tel:${LINKS.phone}`, icon: Phone },
-  {
-    label: 'LinkedIn',
-    value: LINKS.linkedin ? 'View profile' : 'Coming soon',
-    href: LINKS.linkedin,
-    icon: BriefcaseBusiness,
-  },
+  ...(LINKS.linkedin
+    ? [{ label: 'LinkedIn', value: 'View profile', href: LINKS.linkedin, icon: BriefcaseBusiness }]
+    : []),
 ]
 
 const YEAR = new Date().getFullYear()
 
-function ChannelCard({ label, value, href, icon: Icon }: Channel) {
-  const content = (
+const CARD = 'glass flex w-full items-center gap-4 p-5 text-left'
+
+function CardBody({ label, value, icon: Icon }: Pick<Channel, 'label' | 'value' | 'icon'>) {
+  return (
     <>
       <Icon className="shrink-0 text-saffron" size={22} aria-hidden="true" />
       <span className="min-w-0 flex-1">
         <span className="block text-xs uppercase tracking-wider text-muted">{label}</span>
         <span className="block truncate text-parchment">{value}</span>
       </span>
-      {href && <ArrowUpRight className="shrink-0 text-muted" size={18} aria-hidden="true" />}
     </>
   )
-  const className = 'glass flex items-center gap-4 p-5'
+}
 
-  if (!href) return <div className={`${className} opacity-60`}>{content}</div>
+function ChannelCard({ href, ...body }: Channel) {
+  return (
+    <a href={href} className={CARD} {...(href.startsWith('https') && { target: '_blank', rel: 'noreferrer' })}>
+      <CardBody {...body} />
+      <ArrowUpRight className="shrink-0 text-muted" size={18} aria-hidden="true" />
+    </a>
+  )
+}
+
+function PhoneCard() {
+  const [revealed, setRevealed] = useState(PHONE_VISIBILITY === 'public')
+
+  if (revealed) return <ChannelCard label="Phone" value={LINKS.phone} href={`tel:${LINKS.phone}`} icon={Phone} />
 
   return (
-    <a href={href} className={className} {...(href.startsWith('https') && { target: '_blank', rel: 'noreferrer' })}>
-      {content}
-    </a>
+    <button type="button" className={CARD} onClick={() => setRevealed(true)}>
+      <CardBody label="Phone · click to reveal" value={maskPhone(LINKS.phone)} icon={Phone} />
+    </button>
   )
 }
 
@@ -60,6 +71,11 @@ export function Contact() {
                 <ChannelCard {...channel} />
               </div>
             ))}
+            {PHONE_VISIBILITY !== 'hidden' && (
+              <div data-reveal className="grid min-w-0">
+                <PhoneCard />
+              </div>
+            )}
           </div>
         </div>
       </div>

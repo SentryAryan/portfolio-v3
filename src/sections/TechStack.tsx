@@ -3,9 +3,9 @@ import { STACK } from '../data/stack'
 
 export function TechStack() {
   return (
-    <section id="stack" aria-labelledby="stack-heading" className="flex min-h-svh items-center py-28">
+    <section id="stack" aria-labelledby="stack-heading" className="section-pad flex min-h-svh items-center">
       <div className="mx-auto w-full max-w-6xl px-6">
-        <div className="lg:max-w-3xl">
+        <div className="lg:ml-auto lg:max-w-2xl">
           <SectionHeading id="stack-heading" eyebrow="Tech stack" title="The tools I wield." />
           <div className="mt-12 grid gap-6 sm:grid-cols-3">
             {STACK.map((group) => (

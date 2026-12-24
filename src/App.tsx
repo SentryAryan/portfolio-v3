@@ -1,5 +1,9 @@
+import { useEffect } from 'react'
+import { useAudio } from './audio/useAudio'
 import { Header } from './components/Header'
 import { SceneBackdrop } from './components/scene/SceneBackdrop'
+import { StudioPanel } from './components/StudioPanel'
+import { Telemetry } from './components/Telemetry'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { useScrollExperience } from './scroll/useScrollExperience'
 import { About } from './sections/About'
@@ -7,10 +11,18 @@ import { Contact } from './sections/Contact'
 import { Hero } from './sections/Hero'
 import { Projects } from './sections/Projects'
 import { TechStack } from './sections/TechStack'
+import { useLook, useSettings } from './settings/store'
 
 export default function App() {
   const reducedMotion = useReducedMotion()
-  useScrollExperience(reducedMotion)
+  const { theme: themeId } = useSettings()
+  const { theme } = useLook()
+  useScrollExperience(reducedMotion, theme)
+  useAudio()
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = themeId
+  }, [themeId])
 
   return (
     <>
@@ -26,6 +38,8 @@ export default function App() {
         <TechStack />
         <Contact />
       </main>
+      {theme.telemetry && <Telemetry />}
+      <StudioPanel />
     </>
   )
 }

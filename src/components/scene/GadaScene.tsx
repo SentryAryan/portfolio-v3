@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
+import type { LightingPreset } from '../../config/lighting'
+import { useLook } from '../../settings/store'
 import { Aura } from './Aura'
 import { Embers } from './Embers'
 import { GadaModel } from './GadaModel'
 import { GadaRig } from './GadaRig'
+import { LotusRing } from './LotusRing'
 
 // The canvas covers the whole viewport; 1.5 keeps fill rate within reach of a GTX 1650.
 const START_DPR = 1.5
@@ -17,28 +20,23 @@ interface GadaSceneProps {
   onContextLost: () => void
 }
 
-function Lighting() {
+/** Baked once per preset: gives the metal something to reflect without downloading an HDR. */
+function Reflections({ lighting }: { lighting: LightingPreset }) {
   return (
-    <>
-      <ambientLight intensity={0.25} color="#ffd9b0" />
-      <directionalLight position={[4, 5, 6]} intensity={1.6} color="#ffe2bd" />
-      <directionalLight position={[-6, 2, -4]} intensity={4} color="#ff6b00" />
-      <directionalLight position={[6, -1, -5]} intensity={2.2} color="#ff9500" />
-      {/* Baked once: gives the metal something to reflect without downloading an HDR. */}
-      <Environment resolution={256} frames={1}>
-        <Lightformer intensity={2.5} color="#fff1d6" position={[0, 5, 2]} scale={[8, 2, 1]} />
-        <Lightformer intensity={3} color="#ff6b00" position={[-5, 0, 1]} scale={[2, 8, 1]} />
-        <Lightformer intensity={1.6} color="#ffb347" position={[5, 1, 2]} scale={[1.5, 6, 1]} />
-        <Lightformer intensity={1} color="#d4af37" position={[0, -4, 3]} scale={[8, 1.5, 1]} />
-        <Lightformer intensity={0.8} color="#fff1d6" position={[1, 1, 7]} scale={[1, 5, 1]} />
-      </Environment>
-    </>
+    <Environment resolution={256} frames={1}>
+      <Lightformer intensity={2.5} color={lighting.key.color} position={[0, 5, 2]} scale={[8, 2, 1]} />
+      <Lightformer intensity={3} color={lighting.rim.hot} position={[-5, 0, 1]} scale={[2, 8, 1]} />
+      <Lightformer intensity={1.6} color={lighting.aura} position={[5, 1, 2]} scale={[1.5, 6, 1]} />
+      <Lightformer intensity={1} color={lighting.gold.color} position={[0, -4, 3]} scale={[8, 1.5, 1]} />
+      <Lightformer intensity={0.8} color={lighting.key.color} position={[1, 1, 7]} scale={[1, 5, 1]} />
+    </Environment>
   )
 }
 
 /** The page's single WebGL canvas. */
 export default function GadaScene({ reducedMotion, onContextLost }: GadaSceneProps) {
   const [maxDpr, setMaxDpr] = useState(START_DPR)
+  const { theme, lightId, lighting } = useLook()
 
   return (
     <Canvas
@@ -49,12 +47,14 @@ export default function GadaScene({ reducedMotion, onContextLost }: GadaScenePro
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onContextLost, { once: true })}
     >
       <PerformanceMonitor onDecline={() => setMaxDpr(LOW_DPR)} />
-      <Lighting />
-      <GadaRig animate={!reducedMotion}>
+      <ambientLight intensity={lighting.ambient} color="#ffd9b0" />
+      <Reflections key={lightId} lighting={lighting} />
+      <GadaRig animate={!reducedMotion} theme={theme} lighting={lighting}>
         <GadaModel />
-        <Aura />
+        <Aura color={lighting.aura} opacity={theme.auraOpacity} size={theme.auraSize} />
       </GadaRig>
-      {!reducedMotion && <Embers />}
+      {theme.lotusRing && <LotusRing animate={!reducedMotion} />}
+      {!reducedMotion && <Embers count={theme.emberCount} />}
     </Canvas>
   )
 }

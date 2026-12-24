@@ -15,6 +15,8 @@ export interface Pose {
   tiltZ: number
   /** Canvas opacity on portrait screens, where text sits on top of the model. */
   presence: number
+  /** Rim light temperature: 0 is the preset's cool tone, 1 its hottest. */
+  warmth: number
 }
 
 export interface Keyframe {
@@ -40,32 +42,32 @@ export const KEYFRAMES: readonly Keyframe[] = [
   {
     section: 'hero',
     edge: 'top',
-    pose: { screenX: 0.23, azimuth: 0, height: 0.4, distance: 11.5, tiltX: 0, tiltZ: -0.1, presence: 1 },
+    pose: { screenX: 0.23, azimuth: 0, height: 0.4, distance: 11.5, tiltX: 0, tiltZ: -0.1, presence: 1, warmth: 0.8 },
   },
   {
     section: 'about',
     edge: 'top',
-    pose: { screenX: -0.28, azimuth: -0.6, height: -0.8, distance: 10, tiltX: 0.22, tiltZ: -0.72, presence: 0.22 },
+    pose: { screenX: -0.28, azimuth: -0.6, height: -0.8, distance: 10, tiltX: 0.22, tiltZ: -0.72, presence: 0.22, warmth: 0.3 },
   },
   {
     section: 'projects',
     edge: 'top',
-    pose: { screenX: 0.25, azimuth: 0.35, height: 2.4, distance: 12.5, tiltX: 0, tiltZ: 0.22, presence: 0.28 },
+    pose: { screenX: 0.25, azimuth: 0.35, height: 2.4, distance: 12.5, tiltX: 0, tiltZ: 0.22, presence: 0.28, warmth: 0.6 },
   },
   {
     section: 'projects',
     edge: 'end',
-    pose: { screenX: 0.25, azimuth: TURN * 0.85, height: -1.2, distance: 12, tiltX: 0, tiltZ: -0.18, presence: 0.28 },
+    pose: { screenX: 0.25, azimuth: TURN * 0.85, height: -1.2, distance: 12, tiltX: 0, tiltZ: -0.18, presence: 0.28, warmth: 1 },
   },
   {
     section: 'stack',
     edge: 'top',
-    pose: { screenX: 0.33, azimuth: TURN, height: 0.6, distance: 13.5, tiltX: 0, tiltZ: 0.5, presence: 0.25 },
+    pose: { screenX: -0.3, azimuth: TURN, height: 1.8, distance: 12.5, tiltX: -0.1, tiltZ: 0.5, presence: 0.25, warmth: 0.05 },
   },
   {
     section: 'contact',
     edge: 'top',
-    pose: { screenX: 0.26, azimuth: TURN, height: 0.2, distance: 12, tiltX: 0, tiltZ: 0, presence: 0.35 },
+    pose: { screenX: 0.27, azimuth: TURN, height: -1.1, distance: 11, tiltX: 0, tiltZ: 0, presence: 0.35, warmth: 0.95 },
   },
 ]
 
@@ -96,6 +98,7 @@ function mixPose(a: Pose, b: Pose, t: number): Pose {
     tiltX: mix(a.tiltX, b.tiltX),
     tiltZ: mix(a.tiltZ, b.tiltZ),
     presence: mix(a.presence, b.presence),
+    warmth: mix(a.warmth, b.warmth),
   }
 }
 
