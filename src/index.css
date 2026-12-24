@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-saffron: #ff6b00;
+  --color-ember: #ff9500;
+  --color-gold: #d4af37;
+  --color-obsidian: #0a0705;
+  --color-charcoal: #140e0a;
+  --color-parchment: #f6ecdd;
+  --color-muted: #bcab9a;
+
+  --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-obsidian font-sans text-parchment antialiased;
+    background-image:
+      radial-gradient(60% 50% at 80% 30%, rgb(255 107 0 / 0.1), transparent 70%),
+      radial-gradient(50% 40% at 10% 90%, rgb(212 175 55 / 0.06), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-saffron);
+    color: var(--color-obsidian);
+  }
+}
+
+@layer components {
+  /* Reduced motion keeps the Gada still, so it is dimmed once text sits over it. */
+  .past-hero .scene-layer {
+    opacity: 0.22;
+  }
+
+  .glass {
+    @apply rounded-2xl border border-parchment/10 bg-charcoal/70 backdrop-blur-md transition-colors duration-300;
+  }
+
+  .glass:hover {
+    @apply border-saffron/70;
+    box-shadow: 0 0 40px -12px rgb(255 107 0 / 0.55);
+  }
+
+  .chip {
+    @apply rounded-full border border-gold/25 px-3 py-1 text-xs text-parchment/85;
+  }
+
+  .btn-primary,
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-300;
+  }
+
+  .btn-primary {
+    @apply bg-saffron text-obsidian hover:bg-ember active:scale-95;
+    box-shadow: 0 0 32px -8px rgb(255 107 0 / 0.8);
+  }
+
+  .btn-ghost {
+    @apply border border-gold/45 text-parchment hover:border-saffron hover:text-saffron active:scale-95;
+  }
+}

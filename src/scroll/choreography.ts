@@ -1,0 +1,110 @@
+/** Camera + Gada choreography as pure data and math (no DOM, no three.js). */
+
+export type SectionId = 'hero' | 'about' | 'projects' | 'stack' | 'contact'
+
+export interface Pose {
+  /** Horizontal framing offset as a fraction of viewport width (+ = right). Ignored on portrait screens. */
+  screenX: number
+  /** Camera orbit angle around the Gada, radians. */
+  azimuth: number
+  /** Camera height. */
+  height: number
+  /** Camera distance from the Gada. */
+  distance: number
+  tiltX: number
+  tiltZ: number
+  /** Canvas opacity on portrait screens, where text sits on top of the model. */
+  presence: number
+}
+
+export interface Keyframe {
+  section: SectionId
+  /** `top`: section top reaches viewport top. `end`: section bottom reaches viewport bottom. */
+  edge: 'top' | 'end'
+  pose: Pose
+}
+
+export interface Stop {
+  at: number
+  pose: Pose
+}
+
+export interface SectionBox {
+  top: number
+  height: number
+}
+
+const TURN = Math.PI * 2
+
+export const KEYFRAMES: readonly Keyframe[] = [
+  {
+    section: 'hero',
+    edge: 'top',
+    pose: { screenX: 0.23, azimuth: 0, height: 0.4, distance: 11.5, tiltX: 0, tiltZ: -0.1, presence: 1 },
+  },
+  {
+    section: 'about',
+    edge: 'top',
+    pose: { screenX: -0.28, azimuth: -0.6, height: -0.8, distance: 10, tiltX: 0.22, tiltZ: -0.72, presence: 0.22 },
+  },
+  {
+    section: 'projects',
+    edge: 'top',
+    pose: { screenX: 0.25, azimuth: 0.35, height: 2.4, distance: 12.5, tiltX: 0, tiltZ: 0.22, presence: 0.28 },
+  },
+  {
+    section: 'projects',
+    edge: 'end',
+    pose: { screenX: 0.25, azimuth: TURN * 0.85, height: -1.2, distance: 12, tiltX: 0, tiltZ: -0.18, presence: 0.28 },
+  },
+  {
+    section: 'stack',
+    edge: 'top',
+    pose: { screenX: 0.33, azimuth: TURN, height: 0.6, distance: 13.5, tiltX: 0, tiltZ: 0.5, presence: 0.25 },
+  },
+  {
+    section: 'contact',
+    edge: 'top',
+    pose: { screenX: 0.26, azimuth: TURN, height: 0.2, distance: 12, tiltX: 0, tiltZ: 0, presence: 0.35 },
+  },
+]
+
+export function resolveStops(
+  sections: Partial<Record<SectionId, SectionBox>>,
+  viewportHeight: number,
+  maxScroll: number,
+): Stop[] {
+  const stops = KEYFRAMES.flatMap(({ section, edge, pose }) => {
+    const box = sections[section]
+    if (!box) return []
+    const raw = edge === 'top' ? box.top : box.top + box.height - viewportHeight
+    return [{ at: Math.max(0, Math.min(raw, maxScroll)), pose }]
+  })
+  // A section shorter than the viewport would put its `end` before its `top`.
+  return stops.sort((a, b) => a.at - b.at)
+}
+
+const smoothstep = (t: number): number => t * t * (3 - 2 * t)
+
+function mixPose(a: Pose, b: Pose, t: number): Pose {
+  const mix = (from: number, to: number) => from + (to - from) * t
+  return {
+    screenX: mix(a.screenX, b.screenX),
+    azimuth: mix(a.azimuth, b.azimuth),
+    height: mix(a.height, b.height),
+    distance: mix(a.distance, b.distance),
+    tiltX: mix(a.tiltX, b.tiltX),
+    tiltZ: mix(a.tiltZ, b.tiltZ),
+    presence: mix(a.presence, b.presence),
+  }
+}
+
+export function samplePose(stops: readonly Stop[], scroll: number): Pose {
+  if (stops.length === 0) return KEYFRAMES[0].pose
+  const next = stops.findIndex((stop) => stop.at > scroll)
+  if (next === 0) return stops[0].pose
+  if (next === -1) return stops[stops.length - 1].pose
+  const from = stops[next - 1]
+  const to = stops[next]
+  return mixPose(from.pose, to.pose, smoothstep((scroll - from.at) / (to.at - from.at)))
+}
