@@ -39,7 +39,7 @@ export const NOTES: readonly Note[] = [
 
 export const STORM_COPY = {
   problem: 'Drowning in ',
-  problemAccent: 'demo bugs?',
+  problemAccent: 'AI slop bugs?',
   answer: 'Built for Scale.',
   sub: 'From AI-built demo to lakhs of users.',
   header: 'ERRORS · ALERTS · USER COMPLAINTS',
@@ -47,7 +47,7 @@ export const STORM_COPY = {
 
 export const CARD_FACES = {
   demo: {
-    title: 'The Demo Build',
+    title: 'The AI Slop Build',
     points: ['Happy path only', 'One server, no queue', 'Slow, unindexed queries', 'Retries charge twice', 'Users report the errors'],
   },
   production: {

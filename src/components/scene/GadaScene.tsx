@@ -1,13 +1,18 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
 import type { LightingPreset } from '../../config/lighting'
 import { useLook } from '../../settings/store'
+import { ErrorBoundary } from '../ErrorBoundary'
 import { Aura } from './Aura'
 import { Embers } from './Embers'
 import { GadaModel } from './GadaModel'
 import { GadaRig } from './GadaRig'
 import { LotusRing } from './LotusRing'
+
+const JourneyActor = lazy(() => import('./JourneyActor'))
+/** The journey's models wait this long, so they do not compete with the hero's first paint. */
+const JOURNEY_LOAD_DELAY_MS = 1500
 
 // The canvas covers the whole viewport; 1.5 keeps fill rate within reach of a GTX 1650.
 const START_DPR = 1.5
@@ -37,6 +42,11 @@ function Reflections({ lighting }: { lighting: LightingPreset }) {
 export default function GadaScene({ reducedMotion, onContextLost }: GadaSceneProps) {
   const [maxDpr, setMaxDpr] = useState(START_DPR)
   const { theme, lightId, lighting } = useLook()
+  const [journeyWanted, setJourneyWanted] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setJourneyWanted(true), JOURNEY_LOAD_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   return (
     <Canvas
@@ -63,6 +73,14 @@ export default function GadaScene({ reducedMotion, onContextLost }: GadaScenePro
         <GadaModel />
         <Aura color={lighting.aura} opacity={theme.auraOpacity} size={theme.auraSize} />
       </GadaRig>
+      {!reducedMotion && journeyWanted && (
+        // If the models fail to load, the journey simply plays without them.
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <JourneyActor />
+          </Suspense>
+        </ErrorBoundary>
+      )}
       {theme.lotusRing && <LotusRing animate={!reducedMotion} />}
       {!reducedMotion && <Embers count={theme.emberCount} />}
     </Canvas>

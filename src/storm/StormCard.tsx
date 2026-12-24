@@ -23,6 +23,7 @@ function Face({ face, hidden }: { face: keyof typeof CARD_FACES; hidden?: boolea
       <div className="pothi-board" aria-hidden="true" />
       <span className="pothi-cord pothi-cord-left" aria-hidden="true" />
       <span className="pothi-cord pothi-cord-right" aria-hidden="true" />
+      <span className="pothi-flash" aria-hidden="true" />
     </div>
   )
 }

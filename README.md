@@ -72,3 +72,4 @@ Optional; see `public/audio/README.txt`.
 - **Web** (`src/web/`): a fine web behind the whole page, with राम and ॐ at a few joints.
 
 Notes for contributors and agents are in `AGENTS.md`; past decisions are in `docs/DECISIONS.md`.
+- **Journey** (`src/sections/Journey.tsx`, `src/journey/`): two before-and-after panels with Hanuman Ji's flight for the Sanjeevani. Model credits are in `public/models/CREDITS.md`.

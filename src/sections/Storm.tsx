@@ -1,9 +1,12 @@
-import { createRef, useEffect, useRef, useState } from 'react'
+import { createRef, useCallback, useState } from 'react'
+import { RotateCcw } from 'lucide-react'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useSettings } from '../settings/store'
 import { STORM_COPY } from '../storm/content'
+import { createFlip, flipLabel } from '../storm/flip'
 import { StormCard } from '../storm/StormCard'
 import { TOTAL_UNITS } from '../storm/timeline'
+import { useCardDrag } from '../storm/useCardDrag'
 import { useStorm } from '../storm/useStorm'
 
 /** A glass inbox of production failures fills up, the Gada breaks it, and the answer forms. */
@@ -20,12 +23,11 @@ export function Storm() {
     card: createRef<HTMLDivElement>(),
     slab: createRef<HTMLDivElement>(),
   }))
-  const flippedRef = useRef(false)
-  useEffect(() => {
-    flippedRef.current = flipped
-  }, [flipped])
+  const [flip] = useState(createFlip)
+  const onSide = useCallback(() => setFlipped(flip.flipped()), [flip])
 
-  useStorm(refs, { reducedMotion, flipped: flippedRef, theme })
+  useStorm(refs, { reducedMotion, flip, onSide, theme })
+  useCardDrag(refs.card, flip, onSide)
 
   return (
     <section
@@ -50,12 +52,24 @@ export function Storm() {
           <p className="storm-sub">{STORM_COPY.sub}</p>
         </div>
         <div ref={refs.card} className="storm-card">
-          <div className="storm-toggle">
-            <button type="button" className="chip chip-button" aria-pressed={flipped} onClick={() => setFlipped((value) => !value)}>
-              Flip the card
-            </button>
-          </div>
+          <button
+            type="button"
+            className="storm-toggle"
+            data-flipped={flipped}
+            tabIndex={reducedMotion ? 0 : -1}
+            onClick={() => {
+              flip.toggle(performance.now())
+              onSide()
+            }}
+          >
+            <RotateCcw size={13} aria-hidden="true" />
+            {flipLabel(flipped)}
+          </button>
+          <div className="storm-pool" aria-hidden="true" />
           <StormCard slabRef={refs.slab} flipped={reducedMotion && flipped} staticFace={reducedMotion} />
+          <span className="storm-versus font-display" aria-hidden="true">
+            VS
+          </span>
         </div>
       </div>
     </section>

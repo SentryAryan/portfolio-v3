@@ -1,6 +1,6 @@
 /** Camera + Gada choreography as pure data and math (no DOM, no three.js). */
 
-export type SectionId = 'hero' | 'storm' | 'about' | 'projects' | 'stack' | 'contact'
+export type SectionId = 'hero' | 'showcase' | 'storm' | 'about' | 'projects' | 'stack' | 'contact'
 
 export interface Pose {
   /** Horizontal framing offset as a fraction of viewport width (+ = right). Ignored on portrait screens. */
@@ -43,6 +43,17 @@ export const KEYFRAMES: readonly Keyframe[] = [
     section: 'hero',
     edge: 'top',
     pose: { screenX: 0.23, azimuth: 0, height: 0.4, distance: 11.5, tiltX: 0, tiltZ: -0.1, presence: 1, warmth: 0.8 },
+  },
+  // The Gada steps out of frame while the work is on show.
+  {
+    section: 'showcase',
+    edge: 'top',
+    pose: { screenX: 0.75, azimuth: 0, height: 0.2, distance: 13, tiltX: 0, tiltZ: -0.2, presence: 0, warmth: 0.9 },
+  },
+  {
+    section: 'showcase',
+    edge: 'end',
+    pose: { screenX: 0.75, azimuth: 0, height: 0.1, distance: 13, tiltX: 0, tiltZ: -0.3, presence: 0, warmth: 1 },
   },
   {
     section: 'storm',

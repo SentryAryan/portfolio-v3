@@ -1,0 +1,496 @@
+/* The journey: two panels side by side, panned by scroll, with the flight path behind. */
+.journey {
+  position: relative;
+}
+
+.journey-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.journey-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.journey-track {
+  display: flex;
+  width: 200%;
+  height: 100%;
+}
+
+.journey-panel {
+  position: relative;
+  display: grid;
+  width: 50%;
+  grid-template-columns: 1fr minmax(0, min(26rem, 50svh)) 1fr;
+  grid-template-rows: auto auto;
+  align-content: start;
+  align-items: center;
+  column-gap: clamp(1rem, 4vw, 4rem);
+  row-gap: clamp(0.6rem, 2svh, 1.5rem);
+  padding: clamp(5rem, 13svh, 8rem) clamp(1rem, 5vw, 5rem) 0;
+}
+
+.journey-panel header {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.journey-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-saffron);
+}
+
+.journey-panel h2 {
+  font-size: clamp(1.7rem, min(5.4vw, 8svh), 4.6rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.journey-panel h2 span {
+  background: linear-gradient(90deg, var(--color-gold), var(--color-ember), var(--color-saffron));
+  background-clip: text;
+  color: transparent;
+}
+
+.journey-side h3 {
+  font-size: clamp(1.05rem, 1.9vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.journey-side p {
+  margin-top: 0.6rem;
+  font-size: clamp(0.85rem, 1.1vw, 1rem);
+  color: var(--color-muted);
+}
+
+.journey-right {
+  text-align: right;
+}
+
+.journey-note {
+  display: grid;
+  margin-top: 1rem;
+  border: 1px solid rgb(255 107 0 / 0.35);
+  border-radius: 0.8rem;
+  background: rgb(255 107 0 / 0.08);
+  padding: 0.7rem 1rem;
+  font-size: 0.8rem;
+}
+
+.journey-note small {
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--color-saffron);
+}
+
+.journey-note span {
+  color: var(--color-muted);
+}
+
+.journey-footnote {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.68rem;
+  color: var(--color-muted);
+}
+
+.journey-card {
+  border: 1px solid rgb(212 175 55 / 0.25);
+  border-radius: 1.2rem;
+  background: rgb(20 14 10 / 0.8);
+  padding: 0.7rem;
+  box-shadow: 0 0 80px -25px rgb(255 107 0 / 0.55);
+}
+
+.journey-screen {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.7rem;
+  container-type: inline-size;
+}
+
+.journey-before,
+.journey-after {
+  position: absolute;
+  inset: 0;
+}
+
+.journey-after {
+  clip-path: inset(0 calc((1 - var(--wipe)) * 100%) 0 0);
+}
+
+/* The bright edge that sweeps the old page away. */
+.journey-screen::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--wipe) * 100%);
+  width: 3px;
+  background: var(--color-ember);
+  box-shadow: 0 0 22px 4px rgb(255 149 0 / 0.8);
+  opacity: calc(var(--wipe) * (1 - var(--wipe)) * 8);
+}
+
+.journey-card figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.journey-card:not(.is-after) figcaption span:first-child,
+.journey-card.is-after figcaption span:last-child {
+  color: var(--color-saffron);
+}
+
+/* ---------- the mock pages, sized from the card ---------- */
+.mock {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6cqw;
+  overflow: hidden;
+  font-size: 3.6cqw;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.mock-chrome {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 1.4cqw;
+  padding: 2.6cqw 3cqw;
+  background: rgb(0 0 0 / 0.16);
+  font-size: 3cqw;
+}
+
+.mock-chrome i {
+  width: 2cqw;
+  height: 2cqw;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.mock-chrome span {
+  margin-left: 2cqw;
+  opacity: 0.7;
+}
+
+.mock code {
+  font-family: ui-monospace, monospace;
+  font-size: 3cqw;
+}
+
+.mock-crash {
+  background: #f4f1ee;
+  color: #3f3a37;
+}
+
+.mock-crash strong {
+  margin-top: 8cqw;
+  font-size: 22cqw;
+  line-height: 1;
+  color: #b91c1c;
+}
+
+.mock-crash code {
+  width: 88%;
+  margin-top: 4cqw;
+  border-radius: 2cqw;
+  background: #2b0d0d;
+  padding: 3cqw;
+  color: #fca5a5;
+  text-align: left;
+}
+
+.mock-healthy {
+  background: linear-gradient(170deg, #1d130c, #0d0907);
+  color: #f6ecdd;
+}
+
+.mock-healthy em {
+  margin-top: 2cqw;
+  font-style: normal;
+  color: #4ade80;
+}
+
+.mock-healthy strong {
+  font-size: 17cqw;
+  line-height: 1;
+  color: var(--color-ember);
+}
+
+.mock-bars {
+  display: flex;
+  width: 86%;
+  height: 24cqw;
+  align-items: flex-end;
+  gap: 1.6cqw;
+}
+
+.mock-bars i {
+  flex: 1;
+  border-radius: 1cqw 1cqw 0 0;
+  background: linear-gradient(var(--color-saffron), #5a2400);
+}
+
+.mock-healthy ul,
+.mock-slop ul {
+  display: flex;
+  width: 88%;
+  gap: 2.4cqw;
+}
+
+.mock-healthy li,
+.mock-slop li {
+  display: grid;
+  flex: 1;
+  border-radius: 2cqw;
+  padding: 2.4cqw 1cqw;
+  font-size: 3cqw;
+}
+
+.mock-healthy li {
+  border: 1px solid rgb(212 175 55 / 0.3);
+}
+
+.mock-healthy li span {
+  font-size: 4.6cqw;
+  font-weight: 700;
+}
+
+.mock-slop {
+  background: linear-gradient(135deg, #6d28d9, #2563eb 55%, #db2777);
+  color: #fff;
+}
+
+.mock-slop b {
+  margin-top: 5cqw;
+  padding-inline: 3cqw;
+  font-size: 7.4cqw;
+  line-height: 1.1;
+}
+
+.mock-slop p {
+  padding-inline: 8cqw;
+  opacity: 0.75;
+}
+
+.mock-buttons {
+  display: flex;
+  gap: 2cqw;
+}
+
+.mock-buttons span {
+  border-radius: 99px;
+  background: #fff;
+  padding: 2cqw 4cqw;
+  color: #6d28d9;
+}
+
+.mock-slop li {
+  background: rgb(255 255 255 / 0.18);
+  font-size: 4.4cqw;
+}
+
+.mock-slop code {
+  align-self: flex-start;
+  margin: auto 0 3cqw 3cqw;
+  border-radius: 99px;
+  background: #dc2626;
+  padding: 2cqw 3.4cqw;
+}
+
+.mock-crafted {
+  background: #fbf6ee;
+  color: #241a12;
+}
+
+.mock-crafted nav {
+  display: flex;
+  width: 90%;
+  align-items: center;
+  gap: 3cqw;
+  font-size: 3cqw;
+}
+
+.mock-crafted nav span {
+  margin-right: auto;
+  font-family: var(--font-display);
+  font-size: 4.4cqw;
+  font-weight: 800;
+}
+
+.mock-crafted nav i {
+  font-style: normal;
+  opacity: 0.65;
+}
+
+/* A hill scene painted in gradients, standing in for a listing photo. */
+.mock-photo {
+  width: 90%;
+  height: 40cqw;
+  border-radius: 3cqw;
+  background:
+    radial-gradient(circle at 76% 26%, #ffe7b0 0 5cqw, transparent 5.6cqw),
+    radial-gradient(70% 62% at 22% 104%, #2f5d46 0 98%, transparent 100%),
+    radial-gradient(80% 52% at 82% 108%, #47795a 0 98%, transparent 100%),
+    radial-gradient(60% 48% at 52% 100%, #7ba487 0 98%, transparent 100%),
+    linear-gradient(#f59e5b, #f8c98b 55%, #fbe3bd);
+}
+
+.mock-crafted b {
+  font-family: var(--font-display);
+  font-size: 5.6cqw;
+}
+
+.mock-crafted p {
+  font-size: 3.2cqw;
+  opacity: 0.7;
+}
+
+.mock-book {
+  display: flex;
+  width: 90%;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 5cqw;
+  font-weight: 700;
+}
+
+.mock-book small {
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.mock-book em {
+  border-radius: 99px;
+  background: #241a12;
+  padding: 2.4cqw 7cqw;
+  color: #fbf6ee;
+  font-size: 4cqw;
+  font-style: normal;
+}
+
+/* Portrait screens: heading, card, one line of copy, and the flight underneath. */
+@media (orientation: portrait) {
+  .journey-panel {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding-top: 5.5rem;
+  }
+
+  .journey-card {
+    width: min(100%, 37svh);
+  }
+
+  .journey-left {
+    text-align: center;
+  }
+
+  .journey-right {
+    display: none;
+  }
+
+  .journey-side p {
+    max-width: 30rem;
+  }
+}
+
+/* A phone on its side has room for the heading and the card only. */
+@media (max-height: 480px) {
+  .journey-panel {
+    padding-top: 3.6rem;
+    row-gap: 0.3rem;
+  }
+
+  .journey-panel .journey-card {
+    width: 52svh;
+    padding: 0.35rem;
+  }
+
+  .journey-side p,
+  .journey-note,
+  .journey-footnote {
+    display: none;
+  }
+}
+
+/* While the hero's light is still on screen this waits behind it. */
+.war + .journey {
+  margin-top: -100svh;
+}
+
+.war-on .journey-stage {
+  visibility: hidden;
+}
+
+.journey-on .scene-layer {
+  z-index: 15;
+}
+
+/* Reduced motion: no flight; the panels stack and show before beside after. */
+.war + .journey-static {
+  margin-top: 0;
+}
+
+.journey-static .journey-stage {
+  position: static;
+  height: auto;
+  visibility: visible;
+}
+
+.journey-static .journey-track {
+  flex-direction: column;
+  width: 100%;
+}
+
+.journey-static .journey-panel {
+  width: 100%;
+}
+
+.journey-static .journey-screen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  aspect-ratio: auto;
+  container-type: normal;
+}
+
+.journey-static .journey-before,
+.journey-static .journey-after {
+  position: static;
+  aspect-ratio: 1;
+  clip-path: none;
+  container-type: inline-size;
+}
+
+.journey-static .journey-screen::after {
+  display: none;
+}
+
+/* Copy sits high in its column, leaving the foot of the screen to the flight. */
+@media (orientation: landscape) {
+  .journey-panel .journey-side {
+    align-self: start;
+    margin-top: 5svh;
+  }
+}

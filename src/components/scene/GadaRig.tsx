@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { LightingPreset } from '../../config/lighting'
 import type { Theme } from '../../config/themes'
+import { journeyStore } from '../../journey/store'
 import { KEYFRAMES, type Pose } from '../../scroll/choreography'
 import { poseStore } from '../../scroll/poseStore'
 import { scrollState } from '../../scroll/scrollState'
@@ -122,6 +123,9 @@ export function GadaRig({ animate, theme, lighting, children, rival }: GadaRigPr
     tilt.current?.rotation.set(mix(pose.tiltX, 0, strike.weight), 0, mix(pose.tiltZ, strike.tilt, strike.weight))
     const war = warStore.get()
     if (opponent.current) opponent.current.visible = war.active
+    // On the journey the Gada is in Hanuman Ji's hand, drawn by the actor.
+    const journey = !war.active && journeyStore.get().active
+    if (tilt.current) tilt.current.visible = !journey
     if (war.active && camera instanceof THREE.PerspectiveCamera) {
       camera.position.set(0, 0, WAR_DISTANCE)
       camera.lookAt(0, 0, 0)
@@ -136,6 +140,14 @@ export function GadaRig({ animate, theme, lighting, children, rival }: GadaRigPr
       stand(tilt.current, left, size.width, size.height, worldPerPixel, CROSS_DEPTH)
       stand(opponent.current, right, size.width, size.height, worldPerPixel, -CROSS_DEPTH)
       if (opponentSpin.current && spin.current) opponentSpin.current.rotation.y = -spin.current.rotation.y
+    } else if (journey && camera instanceof THREE.PerspectiveCamera) {
+      camera.position.set(0, 0, WAR_DISTANCE)
+      camera.lookAt(0, 0, 0)
+      camera.clearViewOffset()
+      gl.domElement.style.opacity = '1'
+      orbit(key.current, 0.4, 5)
+      orbit(rim.current, -RIM_ANGLE, 2)
+      orbit(counterRim.current, RIM_ANGLE, -1)
     } else {
       tilt.current?.position.set(0, 0, 0)
       tilt.current?.scale.setScalar(1)
