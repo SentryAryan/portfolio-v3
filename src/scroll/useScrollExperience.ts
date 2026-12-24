@@ -2,10 +2,14 @@ import { useEffect } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import type { Theme } from '../config/themes'
 import { KEYFRAMES, resolveStops, samplePose, type SectionBox, type SectionId, type Stop } from './choreography'
 import { poseStore } from './poseStore'
+import { scrollState } from './scrollState'
 
 gsap.registerPlugin(ScrollTrigger)
+
+const RESIZE_SETTLE_MS = 150
 
 function measureStops(): Stop[] {
   const sections: Partial<Record<SectionId, SectionBox>> = {}
@@ -19,7 +23,7 @@ function measureStops(): Stop[] {
 }
 
 /** Smooth scrolling, Gada choreography and section reveals. All off for reduced motion. */
-export function useScrollExperience(reducedMotion: boolean): void {
+export function useScrollExperience(reducedMotion: boolean, theme: Theme): void {
   useEffect(() => {
     if (reducedMotion) {
       poseStore.set(KEYFRAMES[0].pose)
@@ -35,9 +39,12 @@ export function useScrollExperience(reducedMotion: boolean): void {
       }
     }
 
-    const lenis = new Lenis({ autoRaf: false, anchors: true })
+    const lenis = new Lenis({ autoRaf: false, anchors: true, lerp: theme.lerp })
     const tick = (seconds: number) => lenis.raf(seconds * 1000)
-    lenis.on('scroll', ScrollTrigger.update)
+    lenis.on('scroll', () => {
+      scrollState.report(lenis.velocity)
+      ScrollTrigger.update()
+    })
     gsap.ticker.add(tick)
     gsap.ticker.lagSmoothing(0)
 
@@ -58,18 +65,26 @@ export function useScrollExperience(reducedMotion: boolean): void {
         start: 'top 90%',
         once: true,
         onEnter: (elements) =>
-          gsap.to(elements, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }),
+          gsap.to(elements, { opacity: 1, y: 0, duration: theme.revealDuration, ease: 'power3.out', stagger: 0.08 }),
       })
     })
 
-    // Web fonts change section heights after first layout.
-    void document.fonts.ready.then(() => ScrollTrigger.refresh())
+    // Fonts, filters and drawers all change section heights after first layout.
+    let settle = 0
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(settle)
+      settle = window.setTimeout(() => ScrollTrigger.refresh(), RESIZE_SETTLE_MS)
+    })
+    const main = document.getElementById('main')
+    if (main) observer.observe(main)
 
     return () => {
+      observer.disconnect()
+      window.clearTimeout(settle)
       context.revert()
       gsap.ticker.remove(tick)
       gsap.ticker.lagSmoothing(500, 33) // GSAP's defaults
       lenis.destroy()
     }
-  }, [reducedMotion])
+  }, [reducedMotion, theme])
 }

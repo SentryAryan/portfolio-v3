@@ -21,7 +21,7 @@ const STRENGTHS = [
 
 export function About() {
   return (
-    <section id="about" aria-labelledby="about-heading" className="flex min-h-svh items-center py-28">
+    <section id="about" aria-labelledby="about-heading" className="section-pad flex min-h-svh items-center">
       <div className="mx-auto w-full max-w-6xl px-6">
         <div className="lg:ml-auto lg:max-w-xl">
           <SectionHeading id="about-heading" eyebrow="Philosophy" title="Strength is what holds under weight." />

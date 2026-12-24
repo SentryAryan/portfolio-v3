@@ -56,3 +56,17 @@ describe('resolveStops', () => {
     expect(resolveStops({ hero: sections.hero }, 800, 4200)).toHaveLength(1)
   })
 })
+
+describe('KEYFRAMES', () => {
+  test('alternates the Gada between right and left, section by section', () => {
+    const sides = ['hero', 'about', 'projects', 'stack', 'contact'].map((section) =>
+      Math.sign(KEYFRAMES.find((frame) => frame.section === section)!.pose.screenX),
+    )
+    expect(sides).toEqual([1, -1, 1, -1, 1])
+  })
+
+  test('gives each section its own rim temperature', () => {
+    const warmth = KEYFRAMES.filter((frame) => frame.edge === 'top').map((frame) => frame.pose.warmth)
+    expect(new Set(warmth).size).toBe(warmth.length)
+  })
+})

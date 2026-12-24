@@ -1,5 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
+import { useThree } from '@react-three/fiber'
+import type { LightingPreset } from '../../config/lighting'
+import { applySurface } from './materials'
 
 const HEAD_Y = 1.35
 const HEAD_RADIUS = 1.05
@@ -11,7 +14,6 @@ const COLORS = {
   deepSaffron: '#b34700',
   gold: '#d4af37',
   paleGold: '#f0cf6a',
-  grip: '#3a1606',
 }
 
 /** `count` evenly spaced angles around a full turn. */
@@ -74,34 +76,31 @@ function createGripWrap(): THREE.BufferGeometry {
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), turns * 48, 0.022, 6)
 }
 
-function useGadaAssets() {
+function useGadaAssets(lighting: LightingPreset) {
   const assets = useMemo(
     () => ({
       head: createFlutedHead(),
       petal: createPetal(),
       finial: createFinial(),
       wrap: createGripWrap(),
-      headMaterial: new THREE.MeshStandardMaterial({
-        vertexColors: true,
-        metalness: 0.92,
-        roughness: 0.28,
-        emissive: new THREE.Color(COLORS.saffron),
-        emissiveIntensity: 0.06,
-      }),
-      gold: new THREE.MeshStandardMaterial({ color: COLORS.gold, metalness: 1, roughness: 0.24 }),
-      saffron: new THREE.MeshStandardMaterial({
-        color: COLORS.saffron,
-        metalness: 0.85,
-        roughness: 0.32,
-        emissive: new THREE.Color(COLORS.saffron),
-        emissiveIntensity: 0.12,
-      }),
-      grip: new THREE.MeshStandardMaterial({ color: COLORS.grip, metalness: 0.5, roughness: 0.55 }),
+      headMaterial: new THREE.MeshStandardMaterial({ vertexColors: true }),
+      gold: new THREE.MeshStandardMaterial(),
+      saffron: new THREE.MeshStandardMaterial(),
+      grip: new THREE.MeshStandardMaterial(),
     }),
     [],
   )
 
   useEffect(() => () => Object.values(assets).forEach((asset) => asset.dispose()), [assets])
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    applySurface(assets.headMaterial, lighting.saffron, lighting.headTint)
+    applySurface(assets.gold, lighting.gold)
+    applySurface(assets.saffron, lighting.saffron)
+    applySurface(assets.grip, lighting.bronze)
+    invalidate()
+  }, [assets, lighting, invalidate])
+
   return assets
 }
 
@@ -205,8 +204,8 @@ function Handle({ assets }: { assets: Assets }) {
 }
 
 /** Gada built from primitives: head up, centred near the origin, about 5.8 units tall. */
-export function ProceduralGada() {
-  const assets = useGadaAssets()
+export function ProceduralGada({ lighting }: { lighting: LightingPreset }) {
+  const assets = useGadaAssets(lighting)
   return (
     <group position-y={-0.15}>
       <Head assets={assets} />
