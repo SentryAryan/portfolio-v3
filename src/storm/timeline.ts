@@ -18,11 +18,22 @@ export const PHASE = {
 } as const satisfies Record<string, Span>
 
 export const TOTAL_UNITS = 4.3
+/** The last splinters hang in the air until the card is on its way. */
+export const CHIPS_OFF: Span = [1.45, 1.74]
 
 /** [units after the card appears, slab angle]. 180 and 540 show production, 360 the demo. */
 const CARD_KEYS: readonly (readonly [number, number])[] = [
-  [0, 214], [0.3, 226], [0.78, 335], [1.62, 388], [2.1, 515], [2.6, 540],
+  [0, 214], [0.3, 226], [0.78, 335], [1.62, 388], [2.1, 515], [2.7, 540],
 ]
+
+/**
+ * The slope at each key, chosen so the turn never stops or backs up between
+ * them: the harmonic mean of the slopes either side, at rest on the last.
+ */
+const CARD_SLOPES: readonly number[] = (() => {
+  const rise = CARD_KEYS.slice(1).map(([at, angle], i) => (angle - CARD_KEYS[i][1]) / (at - CARD_KEYS[i][0]))
+  return [rise[0], ...rise.slice(1).map((next, i) => 2 / (1 / rise[i] + 1 / next)), 0]
+})()
 
 export const clamp = (value: number, min = 0, max = 1): number => Math.min(max, Math.max(min, value))
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
@@ -37,7 +48,14 @@ export function cardAngle(u: number): number {
   if (next === -1) return CARD_KEYS[CARD_KEYS.length - 1][1]
   const [fromAt, from] = CARD_KEYS[next - 1]
   const [toAt, to] = CARD_KEYS[next]
-  return lerp(from, to, smooth((t - fromAt) / (toAt - fromAt)))
+  const span = toAt - fromAt
+  const s = (t - fromAt) / span
+  return (
+    (2 * s ** 3 - 3 * s ** 2 + 1) * from +
+    (s ** 3 - 2 * s ** 2 + s) * span * CARD_SLOPES[next - 1] +
+    (-2 * s ** 3 + 3 * s ** 2) * to +
+    (s ** 3 - s ** 2) * span * CARD_SLOPES[next]
+  )
 }
 
 export const unreadCount = (storm: number): number => 3 + Math.floor(clamp(storm) ** 1.4 * 97)

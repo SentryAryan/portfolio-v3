@@ -10,7 +10,9 @@ import { useScrollExperience } from './scroll/useScrollExperience'
 import { About } from './sections/About'
 import { Contact } from './sections/Contact'
 import { Hero } from './sections/Hero'
+import { Journey } from './sections/Journey'
 import { Projects } from './sections/Projects'
+import { Showcase } from './sections/Showcase'
 import { Storm } from './sections/Storm'
 import { TechStack } from './sections/TechStack'
 import { useLook, useSettings } from './settings/store'
@@ -38,6 +40,8 @@ export default function App() {
       <Header />
       <main id="main" className="relative z-10">
         <Hero />
+        <Journey />
+        <Showcase />
         <Storm />
         <About />
         <Projects />

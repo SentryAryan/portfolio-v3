@@ -1,5 +1,13 @@
 /** Served from /public/models. When the file is missing the procedural Gada is used. */
 export const GADA_MODEL_URL = '/models/gada.glb'
+export const HANUMAN_MODEL_URL = '/models/hanuman.glb'
+export const PARVAT_MODEL_URL = '/models/parvat.glb'
+
+/** CC BY asks for this to be shown with the model. */
+export const MODEL_CREDIT = {
+  text: 'Hanuman Ji model: “Hanuman(Animated)” by NG Creations, CC BY 4.0, posed and simplified.',
+  href: 'https://sketchfab.com/3d-models/hanumananimated-c5af66701ee940f69a6b68384a5ba725',
+} as const
 /** Self-hosted Draco decoder (copied from three's examples). */
 export const DRACO_DECODER_PATH = '/draco/'
 

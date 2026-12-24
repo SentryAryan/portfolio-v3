@@ -29,6 +29,9 @@ npm run build    # type-check and build
 |---|---|
 | Page order | `src/App.tsx` |
 | Hero: two Gadas cross in an X, burst into light | `src/sections/Hero.tsx`, `src/war/` |
+| Journey: before and after panels, Hanuman Ji's flight | `src/sections/Journey.tsx`, `src/journey/`, `src/components/scene/JourneyActor.tsx` |
+| Work gallery | `src/sections/Showcase.tsx`, `src/showcase/`, `src/data/showcase.ts` |
+| Hanuman's flight poses and the mountain (Blender scripts) | `blender/pose_hanuman.py`, `blender/build_parvat.py` |
 | Shatter section: glass inbox, Gada strike, manuscript card | `src/sections/Storm.tsx`, `src/storm/` |
 | Webs with राम and ॐ | `src/web/` |
 | The one 3D scene, and how the Gada is posed | `src/components/scene/` (`GadaRig.tsx`) |
@@ -44,7 +47,7 @@ npm run build    # type-check and build
 - Every effect respects `prefers-reduced-motion`; WebGL failure falls back to an SVG Gada.
 - Sound is off until the visitor turns it on, so autoplay rules never throw.
 - Scroll scenes are pure timeline maths (`timeline.ts`) plus canvas and DOM layers. Change timing there and test it there.
-- Per-frame state lives in small stores outside React (`poseStore`, `warStore`, `strikeStore`).
+- Per-frame state lives in small stores outside React (`poseStore`, `warStore`, `strikeStore`, `journeyStore`).
 - Temple Brass with Forge Rim is the default look.
 
 ## Keeping these notes

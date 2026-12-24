@@ -4,8 +4,8 @@ import { STORM_COPY } from './content'
 import { fracture, type Fracture, type Rect } from './fracture'
 import { buildNet, drawNet, type Lettering, type Net } from './net'
 import { buildNotes, drawWall, makeCanvas, type Palette, type Sprite } from './pane'
-import { buildShards, drawCracks, drawShards, type Shard } from './shards'
-import { PHASE, progress, smooth, type Point } from './timeline'
+import { buildChips, buildShards, drawChips, drawCracks, drawShards, type Chip, type Shard } from './shards'
+import { CHIPS_OFF, PHASE, progress, smooth, type Point } from './timeline'
 
 export interface Scene {
   width: number
@@ -15,6 +15,7 @@ export interface Scene {
   notes: Sprite[]
   broken: Fracture
   shards: Shard[]
+  chips: Chip[]
   net: Net
   palette: Palette
   /** The pane's pressure glow, blurred once because shadowBlur is too slow per frame. */
@@ -53,6 +54,7 @@ export function buildScene(width: number, height: number, dpr: number, palette: 
     notes,
     broken,
     shards: buildShards(wall.canvas, broken, pane, impact, Math.max(width, height), dpr),
+    chips: buildChips(width, height, impact),
     net: buildNet(width, height, { ...headline, text: STORM_COPY.answer, x: width / 2 }, buildGlyphs(palette.gold, 11)),
     palette,
     glow,
@@ -110,6 +112,7 @@ export function drawScene(context: CanvasRenderingContext2D, scene: Scene, u: nu
     palette,
   )
   drawFlash(context, scene, shatter)
+  drawChips(context, scene.chips, shatter, time, 1 - progress(u, CHIPS_OFF))
   drawShards(context, scene.shards, shatter, width, height)
   context.restore()
 }

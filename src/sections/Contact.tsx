@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowUpRight, BriefcaseBusiness, Code, Mail, Phone, type LucideIcon } from 'lucide-react'
 import { SectionHeading } from '../components/SectionHeading'
 import { maskPhone } from '../data/phone'
-import { LINKS, PHONE_VISIBILITY, PROFILE } from '../data/site'
+import { LINKS, MODEL_CREDIT, PHONE_VISIBILITY, PROFILE } from '../data/site'
 
 interface Channel {
   label: string
@@ -82,6 +82,11 @@ export function Contact() {
       <footer className="mt-20 border-t border-gold/15 py-8">
         <p className="mx-auto max-w-6xl px-6 text-sm text-muted">
           © {YEAR} {PROFILE.name}. Built with React Three Fiber.
+        </p>
+        <p className="mx-auto mt-2 max-w-6xl px-6 text-xs text-muted">
+          <a href={MODEL_CREDIT.href} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+            {MODEL_CREDIT.text}
+          </a>
         </p>
       </footer>
     </section>

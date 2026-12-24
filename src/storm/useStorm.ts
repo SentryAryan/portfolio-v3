@@ -1,17 +1,17 @@
 import { useEffect, type RefObject } from 'react'
 import { audioEngine } from '../audio/AudioEngine'
+import { placeCard } from './card'
+import type { Flip } from './flip'
 import { readPalette } from './pane'
 import { buildScene, drawScene, type Scene } from './scene'
 import { strikeStore } from './strike'
-import { cardAngle, clamp, easeOut, PHASE, progress, smooth, strikePose, TOTAL_UNITS } from './timeline'
+import { clamp, PHASE, progress, smooth, strikePose, TOTAL_UNITS } from './timeline'
 
 const MAX_DPR = 1.5
-/** Per second; the flip takes about half a second at any frame rate. */
-const FLIP_RATE = 8
 /** More scroll than this in one frame is a jump, and stays silent. */
 const JUMP = 0.5
 /** Past this the glass and net are gone, so the canvas is left empty. */
-const CANVAS_END = 1.35
+const CANVAS_END = 1.75
 /** Height of the headline block's centre, as a fraction of the stage. */
 const ANSWER_TOP = 0.22
 
@@ -26,13 +26,15 @@ export interface StormRefs {
 
 interface StormOptions {
   reducedMotion: boolean
-  /** Extra half turn asked for with the flip button. */
-  flipped: RefObject<boolean>
+  /** The visitor's own turning of the card. */
+  flip: Flip
+  /** Told when the card has changed sides, however it happened. */
+  onSide: () => void
   theme: string
 }
 
 /** Positions the DOM layers for a scroll position. */
-function placeText({ problem, answer, card, slab }: StormRefs, u: number, turn: number): void {
+function placeText({ problem, answer }: StormRefs, u: number): void {
   if (problem.current) {
     const gone = progress(u, [PHASE.shatter[0], PHASE.shatter[0] + 0.12])
     problem.current.style.opacity = String(1 - gone)
@@ -47,25 +49,10 @@ function placeText({ problem, answer, card, slab }: StormRefs, u: number, turn: 
     headline.style.backgroundPositionX = `${100 - 100 * progress(u, [PHASE.title[0], PHASE.move[0]])}%`
     ;(answer.current.lastElementChild as HTMLElement).style.opacity = String(progress(u, PHASE.sub))
   }
-  if (card.current && slab.current) {
-    const entered = easeOut(progress(u, PHASE.card))
-    card.current.style.opacity = String(entered)
-    card.current.style.visibility = entered > 0 ? 'visible' : 'hidden'
-    card.current.style.transform = `translate(${-22 * (1 - entered)}vw, ${34 * (1 - entered)}vh)`
-    const angle = cardAngle(u) + turn
-    slab.current.style.transform = `rotateY(${angle}deg)`
-    // Only the face turned towards the viewer is read out.
-    const demoFacing = Math.cos((angle * Math.PI) / 180) > 0
-    if (slab.current.dataset.facing !== String(demoFacing)) {
-      slab.current.dataset.facing = String(demoFacing)
-      slab.current.querySelector('.storm-face-demo')?.setAttribute('aria-hidden', String(!demoFacing))
-      slab.current.querySelector('.storm-face-production')?.setAttribute('aria-hidden', String(demoFacing))
-    }
-  }
 }
 
 /** Drives the storm from the section's scroll position while it is on screen. */
-export function useStorm(refs: StormRefs, { reducedMotion, flipped, theme }: StormOptions): void {
+export function useStorm(refs: StormRefs, { reducedMotion, flip, onSide, theme }: StormOptions): void {
   useEffect(() => {
     if (reducedMotion) return
     const section = refs.section.current
@@ -75,8 +62,6 @@ export function useStorm(refs: StormRefs, { reducedMotion, flipped, theme }: Sto
 
     let scene: Scene | null = null
     let frame = 0
-    let turn = 0
-    let last = 0
     let painted = false
     let previous: number | null = null
 
@@ -100,8 +85,6 @@ export function useStorm(refs: StormRefs, { reducedMotion, flipped, theme }: Sto
       if (!scene) return
       const { top } = section.getBoundingClientRect()
       const u = clamp(-top / scene.height, 0, TOTAL_UNITS)
-      const elapsed = last ? Math.min(0.1, (now - last) / 1000) : 0
-      last = now
       if (u <= CANVAS_END) {
         drawScene(context, scene, u, now / 1000)
         painted = true
@@ -117,8 +100,10 @@ export function useStorm(refs: StormRefs, { reducedMotion, flipped, theme }: Sto
       previous = u
       // The page's quiet web waits until this one has gone.
       document.documentElement.classList.toggle('storm-net', u < PHASE.netOff[1] && top < scene.height * 0.5)
-      turn += ((flipped.current ? 180 : 0) - turn) * (1 - Math.exp(-FLIP_RATE * elapsed))
-      placeText(refs, u, turn)
+      placeText(refs, u)
+      const { card, slab } = refs
+      if (card.current && slab.current) placeCard({ card: card.current, slab: slab.current }, u, flip, now)
+      onSide()
       const pose = strikePose(u, { x: scene.impact.x / scene.width, y: scene.impact.y / scene.height }, scene.width < scene.height)
       strikeStore.set(top <= scene.height * 0.5 ? pose : { ...pose, weight: 0 })
     }
@@ -126,7 +111,6 @@ export function useStorm(refs: StormRefs, { reducedMotion, flipped, theme }: Sto
     const stop = () => {
       cancelAnimationFrame(frame)
       frame = 0
-      last = 0
       previous = null
       strikeStore.reset()
       document.documentElement.classList.remove('storm-net')
@@ -157,5 +141,5 @@ export function useStorm(refs: StormRefs, { reducedMotion, flipped, theme }: Sto
       window.clearTimeout(settle)
       stop()
     }
-  }, [refs, reducedMotion, flipped, theme])
+  }, [refs, reducedMotion, flip, onSide, theme])
 }
