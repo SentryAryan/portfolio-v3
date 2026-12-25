@@ -9,17 +9,17 @@ export const PHASE = {
   storm: [0, 0.55],
   crack: [0.55, 0.72],
   shatter: [0.72, 1.32],
-  neural: [0.74, 1.14],
-  title: [1.08, 1.2],
-  netOff: [1.12, 1.3],
-  sub: [1.34, 1.44],
-  move: [1.56, 2.06],
-  card: [1.58, 1.88],
+  write: [0.86, 1.12],
+  title: [1.1, 1.24],
+  netOff: [1.18, 1.36],
+  sub: [1.34, 1.5],
+  move: [1.7, 2],
+  card: [1.68, 2],
 } as const satisfies Record<string, Span>
 
-export const TOTAL_UNITS = 4.3
+export const TOTAL_UNITS = 4.45
 /** The last splinters hang in the air until the card is on its way. */
-export const CHIPS_OFF: Span = [1.45, 1.74]
+export const CHIPS_OFF: Span = [1.55, 1.84]
 
 /** [units after the card appears, slab angle]. 180 and 540 show production, 360 the demo. */
 const CARD_KEYS: readonly (readonly [number, number])[] = [
@@ -59,6 +59,28 @@ export function cardAngle(u: number): number {
 }
 
 export const unreadCount = (storm: number): number => 3 + Math.floor(clamp(storm) ** 1.4 * 97)
+
+/** The inbox's buzz, in pixels: a steady rate, swinging wider as the pressure builds. */
+export function shake(time: number, storm: number): Point {
+  const reach = 0.35 + 3.65 * clamp(storm) ** 3
+  return { x: Math.sin(time * Math.PI * 2 * 9.5) * reach, y: Math.cos(time * Math.PI * 2 * 7.5) * reach * 0.68 }
+}
+
+/** [storm progress, pixels a second on a 1440 wide screen], each step quicker than the last. */
+const SPEED_KEYS: readonly (readonly [number, number])[] = [[0, 90], [0.4, 185], [0.7, 240], [1, 330]]
+/** Flat out, as the glass cracks. */
+const BOLT_SPEED = 950
+
+/** How fast the symbols rush the inbox. */
+export function symbolSpeed(storm: number, crack: number): number {
+  if (crack > 0) return lerp(SPEED_KEYS[SPEED_KEYS.length - 1][1], BOLT_SPEED, smooth(clamp(crack)))
+  const next = SPEED_KEYS.findIndex(([at]) => at > storm)
+  if (next === 0) return SPEED_KEYS[0][1]
+  if (next === -1) return SPEED_KEYS[SPEED_KEYS.length - 1][1]
+  const [fromAt, from] = SPEED_KEYS[next - 1]
+  const [toAt, to] = SPEED_KEYS[next]
+  return lerp(from, to, (storm - fromAt) / (toAt - fromAt))
+}
 
 export interface StrikePose {
   /** How far the Gada has left its scroll pose for the strike, 0 to 1. */

@@ -1,5 +1,10 @@
-/** Static Gada silhouette: shown while the 3D chunk loads and when WebGL is unavailable. */
+import { useEffect } from 'react'
+import { finishBoot } from '../../boot'
+
+/** Static Gada silhouette, for when WebGL is unavailable or the scene fails. */
 export function SceneFallback() {
+  useEffect(finishBoot, [])
+
   return (
     <div className="flex h-full items-center justify-center lg:justify-end lg:pr-[18vw]">
       <svg viewBox="0 0 200 520" className="h-[70vh] opacity-70 drop-shadow-[0_0_60px_rgba(255,107,0,0.55)]" aria-hidden="true">

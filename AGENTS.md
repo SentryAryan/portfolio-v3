@@ -28,15 +28,17 @@ npm run build    # type-check and build
 | Area | Where |
 |---|---|
 | Page order | `src/App.tsx` |
+| Loading screen | `index.html` (markup), `src/boot.ts` (when it lifts) |
 | Hero: two Gadas cross in an X, burst into light | `src/sections/Hero.tsx`, `src/war/` |
 | Journey: before and after panels, Hanuman Ji's flight | `src/sections/Journey.tsx`, `src/journey/`, `src/components/scene/JourneyActor.tsx` |
-| Work gallery | `src/sections/Showcase.tsx`, `src/showcase/`, `src/data/showcase.ts` |
+| Work gallery (endless drifting row) | `src/sections/Showcase.tsx`, `src/showcase/`, `src/data/showcase.ts` |
+| Selected work (filterable cards, same dialog) | `src/sections/Projects.tsx`, `src/data/projects.ts` |
 | Hanuman's flight poses and the mountain (Blender scripts) | `blender/pose_hanuman.py`, `blender/build_parvat.py` |
 | Shatter section: glass inbox, Gada strike, manuscript card | `src/sections/Storm.tsx`, `src/storm/` |
 | Webs with राम and ॐ | `src/web/` |
 | The one 3D scene, and how the Gada is posed | `src/components/scene/` (`GadaRig.tsx`) |
 | Gada pose for the other sections | `src/scroll/choreography.ts` |
-| Navbar and snapshot jump | `src/components/Header.tsx`, `src/components/nav/` |
+| Navbar and snapshot (also opens work cards) | `src/components/Header.tsx`, `src/components/nav/` |
 | Sounds, all synthesised | `src/audio/` |
 | Editable content | `src/data/`, `src/storm/content.ts`, `src/war/content.ts` |
 

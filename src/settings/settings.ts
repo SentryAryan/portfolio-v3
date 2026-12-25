@@ -59,6 +59,7 @@ export function parseSettings(stored: string | null, search: string): Settings {
     model: choose('model', MODEL_IDS) ?? DEFAULT_SETTINGS.model,
     audio: choose('audio', AUDIO_IDS) ?? DEFAULT_SETTINGS.audio,
     click: choose('click', CLICK_IDS) ?? DEFAULT_SETTINGS.click,
-    soundOn: typeof saved.soundOn === 'boolean' ? saved.soundOn : DEFAULT_SETTINGS.soundOn,
+    // Never restored: browsers block autoplay, so a saved "on" would show a button that lies.
+    soundOn: DEFAULT_SETTINGS.soundOn,
   }
 }

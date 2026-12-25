@@ -53,6 +53,8 @@ export function createFlip() {
     turn,
     flipped,
     held: (): boolean => held,
+    /** The turn it is heading for, or resting at. */
+    target: (): number => (move ? move.to : resting),
     toggle(now: number): void {
       // Forward to the other side, then back the way it came.
       const to = flipped() ? (Math.round(turn(now) / 360) * 360) : Math.round(turn(now) / 360) * 360 - 180
@@ -75,9 +77,11 @@ export function createFlip() {
       const seconds = clamp((Math.abs(to - resting) / 180) * HALF_TURN, QUICK, HALF_TURN)
       goTo(to, now, seconds, easeOut)
     },
-    reset(now: number): void {
+    /** Forgets every turn at once. Only for when the card is out of sight. */
+    reset(): void {
       held = false
-      goTo(Math.round(turn(now) / 360) * 360, now, QUICK, easeOut)
+      move = null
+      resting = 0
     },
   }
 }

@@ -14,13 +14,14 @@ function supportsWebGL(): boolean {
 export function SceneBackdrop({ reducedMotion }: { reducedMotion: boolean }) {
   const [available, setAvailable] = useState(supportsWebGL)
   const handleContextLost = useCallback(() => setAvailable(false), [])
+  // Only for a scene that cannot run: while it loads, the loading screen covers instead.
   const fallback = <SceneFallback />
 
   return (
     <div className="scene-layer pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       {available ? (
         <ErrorBoundary fallback={fallback}>
-          <Suspense fallback={fallback}>
+          <Suspense fallback={null}>
             <GadaScene reducedMotion={reducedMotion} onContextLost={handleContextLost} />
           </Suspense>
         </ErrorBoundary>

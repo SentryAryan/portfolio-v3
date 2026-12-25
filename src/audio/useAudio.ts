@@ -9,26 +9,11 @@ const VELOCITY_POLL_MS = 120
 export function useAudio(): void {
   const { soundOn, audio, click } = useSettings()
 
+  // Sound starts off on every visit, so it is only ever switched on by a press,
+  // which is what the browser's autoplay rule asks for.
   useEffect(() => {
-    if (!soundOn) {
-      audioEngine.disable()
-      return
-    }
-    const start = () => void audioEngine.enable(audio, click)
-    // A returning visitor who left sound on hears nothing until they interact.
-    if (navigator.userActivation?.hasBeenActive) {
-      start()
-      return
-    }
-    // Events that count as activation on touch screens too (pointerdown does not).
-    const gestures = ['pointerup', 'click', 'keydown'] as const
-    const detach = () => gestures.forEach((name) => window.removeEventListener(name, onGesture))
-    const onGesture = () => {
-      detach()
-      start()
-    }
-    gestures.forEach((name) => window.addEventListener(name, onGesture))
-    return detach
+    if (soundOn) void audioEngine.enable(audio, click)
+    else audioEngine.disable()
   }, [soundOn, audio, click])
 
   useEffect(() => {

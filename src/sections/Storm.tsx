@@ -24,7 +24,11 @@ export function Storm() {
     slab: createRef<HTMLDivElement>(),
   }))
   const [flip] = useState(createFlip)
-  const onSide = useCallback(() => setFlipped(flip.flipped()), [flip])
+  // Without the scroll loop (reduced motion) the card shows whatever the visitor last chose.
+  const onSide = useCallback(() => {
+    const demo = refs.card.current?.dataset.demo
+    setFlipped(demo ? demo === 'true' : flip.flipped())
+  }, [flip, refs])
 
   useStorm(refs, { reducedMotion, flip, onSide, theme })
   useCardDrag(refs.card, flip, onSide)
@@ -47,11 +51,13 @@ export function Storm() {
         )}
         <div ref={refs.answer} className="storm-answer">
           <h2 id="storm-heading" className="storm-headline font-display">
-            {STORM_COPY.answer}
+            {STORM_COPY.answer.slice(0, -STORM_COPY.answerAccent.length)}
+            <span className="storm-headline-accent">{STORM_COPY.answerAccent}</span>
           </h2>
           <p className="storm-sub">{STORM_COPY.sub}</p>
         </div>
-        <div ref={refs.card} className="storm-card">
+        {/* With reduced motion no scroll loop runs, so the card can be turned from the start. */}
+        <div ref={refs.card} className={reducedMotion ? 'storm-card is-in' : 'storm-card'}>
           <button
             type="button"
             className="storm-toggle"

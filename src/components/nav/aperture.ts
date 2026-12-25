@@ -1,4 +1,4 @@
-/** Camera-aperture "snapshot" used when jumping between sections from the navbar. */
+/** Camera-aperture "snapshot" used for navbar jumps and for opening a work card. */
 
 const BLADES = 7
 const CLOSE_MS = 300
@@ -108,6 +108,18 @@ function tween(from: Iris, to: Iris, duration: number, draw: (iris: Iris) => voi
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
 
+/**
+ * Puts an overlay over everything, open dialogs included: those sit in the
+ * browser's top layer, which no z-index reaches. Calling again moves it back up.
+ */
+function raise(overlay: HTMLElement): void {
+  if (!overlay.isConnected) document.body.appendChild(overlay)
+  if (!('showPopover' in overlay)) return
+  overlay.popover = 'manual'
+  if (overlay.matches(':popover-open')) overlay.hidePopover()
+  overlay.showPopover()
+}
+
 /** Lens focus pull plus viewfinder brackets that lock green. Styled in index.css. */
 export function showViewfinder(): void {
   const overlay = document.createElement('div')
@@ -115,7 +127,7 @@ export function showViewfinder(): void {
   overlay.setAttribute('aria-hidden', 'true')
   overlay.innerHTML =
     '<div class="snapshot-rack"></div><div class="snapshot-hud"><i></i><i></i><i></i><i></i><span><b></b>AF</span></div>'
-  document.body.appendChild(overlay)
+  raise(overlay)
   window.setTimeout(() => overlay.remove(), HUD_MS)
 }
 
@@ -145,12 +157,14 @@ export async function snapshot(swap: () => void): Promise<void> {
     canvas.width = width * dpr
     canvas.height = height * dpr
     context.setTransform(dpr, 0, 0, dpr, 0, 0)
-    document.body.appendChild(canvas)
+    raise(canvas)
     const colors = readColors()
     const draw = (iris: Iris) => drawIris(context, width, height, iris, colors)
 
     await tween({ radius: 1, twist: 0.4, glint: 0 }, { radius: 0, twist: 1.3, glint: 1 }, CLOSE_MS, draw)
     swap()
+    // `swap` may have opened a dialog on top of the shut blades.
+    raise(canvas)
     await wait(HOLD_MS)
     showViewfinder()
     await tween({ radius: 0, twist: 1.3, glint: 1 }, { radius: 1, twist: 2.2, glint: 0 }, OPEN_MS, draw)

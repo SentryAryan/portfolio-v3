@@ -1,55 +1,152 @@
-import { useEffect, type RefObject } from 'react'
-import { scroller } from '../scroll/scroller'
+import { useEffect, useRef, type RefObject } from 'react'
+import { fling, glide, START, wrap, type Marquee } from './marquee'
 
-export interface GalleryRefs {
-  section: RefObject<HTMLElement | null>
-  track: RefObject<HTMLUListElement | null>
-}
+/** Sideways travel, in pixels, that turns a press into a drag. */
+const DRAG_START = 6
+/** A hand that rested this long before letting go has not flung the row. */
+const RESTED_MS = 80
 
-/** How far the row has to travel for its last card to come fully into view. */
-const travel = (track: HTMLElement): number => Math.max(0, track.scrollWidth - document.documentElement.clientWidth)
-
-function move(section: HTMLElement, track: HTMLElement): void {
-  const distance = travel(track)
-  const scrolled = Math.min(distance, Math.max(0, -section.getBoundingClientRect().top))
-  track.style.transform = `translate3d(${-scrolled}px, 0, 0)`
-}
-
-/** Sizes the section so vertical scroll carries the row sideways. */
-function fit(section: HTMLElement, track: HTMLElement): void {
-  section.style.height = `calc(100svh + ${travel(track)}px)`
-  move(section, track)
-}
-
-export function useGallery({ section, track }: GalleryRefs, reducedMotion: boolean): void {
+/**
+ * Drifts the row for ever and lets it be taken hold of: by dragging, by a
+ * sideways wheel or trackpad swipe, or by tabbing to a card. The row holds its
+ * cards twice, so one copy can stand in while the other wraps round.
+ */
+export function useGallery(track: RefObject<HTMLUListElement | null>, reducedMotion: boolean, paused: boolean): void {
+  const stopped = useRef(paused)
   useEffect(() => {
-    const outer = section.current
-    const row = track.current
-    if (reducedMotion || !outer || !row) return
+    stopped.current = paused
+  }, [paused])
 
-    const onScroll = () => move(outer, row)
-    const onResize = () => fit(outer, row)
-    // A card reached by keyboard may be off to the side: scroll to where it shows.
-    const onFocus = (event: FocusEvent) => {
-      const target = event.target as HTMLElement
-      // A mouse click focuses too, and must not move the page.
-      if (!target.matches(':focus-visible')) return
-      const card = target.closest('li')
-      if (!card) return
-      const offset = Math.min(travel(row), Math.max(0, card.offsetLeft - 24))
-      scroller.at(outer.getBoundingClientRect().top + window.scrollY + offset)
+  useEffect(() => {
+    const row = track.current
+    if (reducedMotion || !row) return
+
+    let state: Marquee = START
+    let frame = 0
+    let last = 0
+    let loop = 0
+    let pointer: number | null = null
+    let startX = 0
+    let lastX = 0
+    let lastAt = 0
+    let speed = 0
+    let dragged = false
+    let focused = false
+
+    const measure = () => {
+      const cards = row.children
+      const first = cards[0] as HTMLElement | undefined
+      const copy = cards[cards.length / 2] as HTMLElement | undefined
+      loop = first && copy ? copy.offsetLeft - first.offsetLeft : 0
+    }
+    const place = () => (row.style.transform = `translate3d(${-state.x}px, 0, 0)`)
+    const shift = (by: number) => {
+      state = { x: wrap(state.x + by, loop), speed: 0, idle: 0 }
+      place()
     }
 
-    fit(outer, row)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onResize)
-    row.addEventListener('focusin', onFocus)
+    const render = (now: number) => {
+      frame = requestAnimationFrame(render)
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0
+      last = now
+      state = glide(state, dt, loop, pointer !== null, focused || stopped.current)
+      place()
+    }
+
+    const down = (event: PointerEvent) => {
+      if (event.button !== 0 || pointer !== null) return
+      pointer = event.pointerId
+      startX = lastX = event.clientX
+      lastAt = event.timeStamp
+      speed = 0
+      dragged = false
+      state = { ...state, speed: 0, idle: 0 }
+    }
+    const move = (event: PointerEvent) => {
+      if (event.pointerId !== pointer) return
+      if (!dragged) {
+        if (Math.abs(event.clientX - startX) < DRAG_START) return
+        dragged = true
+        lastX = startX
+        // Captured only now, so a plain click still lands on the card.
+        row.setPointerCapture(event.pointerId)
+        row.classList.add('is-held')
+      }
+      const dx = event.clientX - lastX
+      speed = (-dx / Math.max(1, event.timeStamp - lastAt)) * 1000
+      lastX = event.clientX
+      lastAt = event.timeStamp
+      shift(-dx)
+    }
+    const up = (event: PointerEvent) => {
+      if (event.pointerId !== pointer) return
+      // A cancel means the browser took the gesture to scroll the page: that is no fling.
+      const flung = event.type === 'pointerup' && dragged && event.timeStamp - lastAt <= RESTED_MS
+      release()
+      if (flung) state = { ...state, speed: fling(speed) }
+    }
+    // Also for a window that loses focus mid-drag, which may never send the pointerup.
+    const release = () => {
+      pointer = null
+      row.classList.remove('is-held')
+    }
+    // The click that ends a drag must not open the card under the hand.
+    const click = (event: MouseEvent) => {
+      // A click from the keyboard or a screen reader counts no presses, and is never the end of a drag.
+      if (!dragged || event.detail === 0) return
+      event.preventDefault()
+      event.stopPropagation()
+      dragged = false
+    }
+    const wheel = (event: WheelEvent) => {
+      const sideways = event.shiftKey ? event.deltaY || event.deltaX : event.deltaX
+      if (!sideways || (!event.shiftKey && Math.abs(event.deltaX) <= Math.abs(event.deltaY))) return
+      event.preventDefault()
+      shift(sideways)
+    }
+    const focusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement
+      // A mouse click focuses too, and must not move the row.
+      if (!target.matches(':focus-visible')) return
+      focused = true
+      const card = target.closest('li')
+      if (card) shift(card.offsetLeft - row.offsetLeft - 24 - state.x)
+    }
+    const focusOut = () => (focused = false)
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame)
+      frame = 0
+      last = 0
+      if (entry.isIntersecting) frame = requestAnimationFrame(render)
+    })
+    const resize = new ResizeObserver(measure)
+    measure()
+    visibility.observe(row.parentElement ?? row)
+    resize.observe(row)
+    row.addEventListener('pointerdown', down)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    window.addEventListener('blur', release)
+    row.addEventListener('click', click, true)
+    row.addEventListener('wheel', wheel, { passive: false })
+    row.addEventListener('focusin', focusIn)
+    row.addEventListener('focusout', focusOut)
     return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onResize)
-      row.removeEventListener('focusin', onFocus)
-      outer.style.height = ''
+      cancelAnimationFrame(frame)
+      visibility.disconnect()
+      resize.disconnect()
+      row.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      window.removeEventListener('blur', release)
+      row.removeEventListener('click', click, true)
+      row.removeEventListener('wheel', wheel)
+      row.removeEventListener('focusin', focusIn)
+      row.removeEventListener('focusout', focusOut)
       row.style.transform = ''
     }
-  }, [section, track, reducedMotion])
+  }, [track, reducedMotion])
 }

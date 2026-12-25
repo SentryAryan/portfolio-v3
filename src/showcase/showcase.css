@@ -1,20 +1,16 @@
-/* The work gallery: a sticky stage whose row is carried sideways by scroll. */
+/* The work gallery: a row that drifts past for ever, and gives way to the hand. */
 .showcase {
   position: relative;
 }
 
 .showcase-stage {
-  position: sticky;
-  top: 0;
   display: flex;
-  height: 100svh;
+  min-height: 100svh;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: clamp(1rem, 4svh, 2.5rem);
-  /* clip, not hidden: focusing a card must not scroll the stage itself sideways. */
-  overflow: clip;
-  padding-top: 4rem;
+  padding-block: 5rem 3rem;
 }
 
 .showcase header {
@@ -40,22 +36,41 @@
   color: transparent;
 }
 
-.showcase ul {
+/* clip, not hidden: focusing a card must not scroll the window itself sideways. */
+.showcase-window {
+  width: 100%;
+  overflow: clip;
+  padding-block: 0.6rem;
+}
+
+/* Scoped to the row: the dialog's own list and picture sit inside this section too. */
+.showcase-track {
   display: flex;
-  align-self: flex-start;
+  width: max-content;
   gap: clamp(1rem, 3vw, 2.5rem);
-  padding-inline: clamp(1rem, 8vw, 8rem);
+  cursor: grab;
+  user-select: none;
+  /* A sideways swipe moves the row; an up-and-down one still scrolls the page. */
+  touch-action: pan-y;
   will-change: transform;
 }
 
-.showcase li {
+.showcase-track.is-held,
+.showcase-track.is-held button {
+  cursor: grabbing;
+}
+
+.showcase-track li {
   width: min(36rem, 82vw, 74svh);
   flex-shrink: 0;
 }
 
-.showcase li button {
+.showcase-track li button {
   width: 100%;
-  cursor: pointer;
+  /* Every card as tall as the tallest, with its contents kept to the top. */
+  height: 100%;
+  align-content: start;
+  cursor: grab;
   text-align: left;
   display: grid;
   gap: 0.6rem;
@@ -69,14 +84,14 @@
     box-shadow 0.3s;
 }
 
-.showcase li button:hover,
-.showcase li button:focus-visible {
+.showcase-track li button:hover,
+.showcase-track li button:focus-visible {
   border-color: var(--color-saffron);
   translate: 0 -6px;
   box-shadow: 0 0 60px -20px rgb(255 107 0 / 0.7);
 }
 
-.showcase img {
+.showcase-track img {
   width: 100%;
   height: auto;
   border-radius: 0.7rem;
@@ -107,22 +122,20 @@
     font-size: 0.72rem;
   }
 
-  .showcase li {
+  .showcase-track li {
     width: 58svh;
   }
 }
 
 /* Reduced motion: an ordinary row that is swiped or scrolled by hand. */
-.showcase-static .showcase-stage {
-  position: static;
-  height: auto;
-  padding-block: 6rem;
+.showcase-static .showcase-window {
+  overflow-x: auto;
 }
 
-.showcase-static ul {
-  width: 100%;
-  overflow-x: auto;
-  padding-block: 0.5rem;
+.showcase-static .showcase-track {
+  padding-inline: clamp(1rem, 8vw, 8rem);
+  cursor: auto;
+  touch-action: auto;
   will-change: auto;
 }
 

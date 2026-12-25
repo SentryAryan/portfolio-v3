@@ -4,15 +4,72 @@ Newest first. Each entry says what was decided and why.
 
 ## V4
 
+### The shatter, measured against the reference
+The reference was measured in the browser rather than judged from stills. The inbox buzzes at about
+9.5 Hz, widening from a third of a pixel to four. There is almost no web at first. The symbols rush
+the inbox faster at every step and bolt as the glass cracks.
+
+### The answer, then the card
+Lasers write "Built for Scale" in the middle of the screen, as the reference writes its headline:
+about fourteen drifting lights each take a stretch of the words and throw two beams to where they are
+writing, squares of light appear there and join into letters, then the real type fades in and a sweep
+of light crosses it (`src/storm/writer.ts`). Scroll drives the writing. Its line follows, and both
+clear as the card rises to take the centre. The Gada stays. The turn button and dragging work for as
+long as the card is on screen, and the visitor's turn is forgotten only once the card has gone.
+
+### What the work gallery holds
+Personal projects and product builds that are live today, captured from the site or the store
+listing. Dead domains and paused deployments are left out. The owner has said any project in their
+index may be shown.
+
+### Stack marks
+Simple Icons (CC0). Amazon's marks are not in the set, so AWS has a plain cloud.
+
+### Loading without stutter
+The loading screen moves only `transform` and `opacity` on plain elements, so it keeps turning while
+scripts are busy (an animated SVG did not). All models, the flight's included, load behind it; shaders
+and textures are warmed up there, and it lifts after a few smooth frames.
+
+### Sound starts off, with a marker
+Browsers will not autoplay, so every visit starts with sound off and the choice is not saved: a
+saved "on" showed a button that was silent. After loading, rings and a "Turn on sound" tag mark the
+button, and leave after 10 seconds of being seen, or once sound is on.
+
+### The web charges
+Behind the glass the web goes from faint to a lit, denser net with glowing joints as the
+unread count climbs, as in the reference. About ten राम and ॐ
+(six on phones) stream in from the sides and top to the inbox, faster as the blow nears. They replace
+the ones that sat still on the joints, so the count stays low.
+
+### Light first on the journey
+The journey opens as the reference's does: the light line is drawn from the left on an empty screen,
+and the content follows in order (heading word by word, left copy, card, the before-to-after wipe,
+then the right copy), all scrubbed by scroll. Here the light carries the Gada, which leaves it for
+Hanuman Ji's hand. The second panel arrives the same way as he flies out to it.
+
+### Loading screen
+A ring around ॐ covers the page until the Gada is on screen (8 s at most). It is written into
+`index.html` so it shows from the first paint. No stand-in Gada is shown while loading: swapping
+one model for another on screen looked broken. The SVG Gada is for WebGL failure only.
+
+### Cards open with a snapshot
+A work card opens behind the same aperture as a navbar jump. The aperture is a popover so it can
+cover the dialog. Gallery styles are scoped to `.showcase-track` because the dialog lives inside
+the same section.
+
 ### Shatter in depth
 The pieces are projected through a small 3D camera (`src/storm/space.ts`): they turn on all axes, show
 their cut edges, catch glints, and a few large ones pass close by out of focus, as in the reference.
 Still 2D canvas, so the page keeps a single WebGL context.
 
 ### Work gallery
-After the journey, shipped work scrolls sideways under a sticky heading, following the reference's
-"Made with" gallery. Entries live in `src/data/showcase.ts`, chosen from the owner's project index;
-screens are captures of the products in `public/work/` (Loom Stay shows the app's home screen). The detailed Projects section stays.
+After the journey, shipped work drifts sideways for ever (55 px a second), as the reference's
+"Made with" gallery does, so nobody has to scroll through every card to move on. It can be dragged,
+swiped or wheeled either way; the drift stops meanwhile and returns 1.2 s after the row has come to
+rest, and also waits while a card is open or has keyboard focus. With reduced motion it is a plain
+row. Entries live in `src/data/showcase.ts`, chosen from the owner's project index;
+screens are captures of the products in `public/work/` (Loom Stay shows the app's home screen). The detailed Projects section stays: it is the longer list, two
+cards abreast to leave the Gada its side, each opening large in the same way as a gallery card.
 
 ### The journey
 After the hero's flash, Hanuman Ji catches the Gada and flies the line between two before-and-after

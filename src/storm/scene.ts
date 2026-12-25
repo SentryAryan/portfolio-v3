@@ -2,10 +2,11 @@
 import { buildGlyphs } from '../web/glyphs'
 import { STORM_COPY } from './content'
 import { fracture, type Fracture, type Rect } from './fracture'
-import { buildNet, drawNet, type Lettering, type Net } from './net'
+import { buildNet, drawNet, type Net } from './net'
 import { buildNotes, drawWall, makeCanvas, type Palette, type Sprite } from './pane'
 import { buildChips, buildShards, drawChips, drawCracks, drawShards, type Chip, type Shard } from './shards'
-import { CHIPS_OFF, PHASE, progress, smooth, type Point } from './timeline'
+import { CHIPS_OFF, PHASE, progress, shake, smooth, symbolSpeed, type Point } from './timeline'
+import { buildWriter, drawWriter, type Lettering, type Writer } from './writer'
 
 export interface Scene {
   width: number
@@ -17,6 +18,7 @@ export interface Scene {
   shards: Shard[]
   chips: Chip[]
   net: Net
+  writer: Writer
   palette: Palette
   /** The pane's pressure glow, blurred once because shadowBlur is too slow per frame. */
   glow: HTMLCanvasElement
@@ -35,7 +37,7 @@ function buildGlow(pane: Rect, palette: Palette): HTMLCanvasElement {
   return canvas
 }
 
-export function buildScene(width: number, height: number, dpr: number, palette: Palette, headline: Omit<Lettering, 'text' | 'x'>): Scene {
+export function buildScene(width: number, height: number, dpr: number, palette: Palette, headline: Omit<Lettering, 'text' | 'accent' | 'x'>): Scene {
   const narrow = width < 700
   const w = Math.min(1240, width * (narrow ? 0.94 : 0.66))
   const pane = { x: (width - w) / 2, y: height * 0.34, w, h: height * 0.56 }
@@ -55,7 +57,8 @@ export function buildScene(width: number, height: number, dpr: number, palette: 
     broken,
     shards: buildShards(wall.canvas, broken, pane, impact, Math.max(width, height), dpr),
     chips: buildChips(width, height, impact),
-    net: buildNet(width, height, { ...headline, text: STORM_COPY.answer, x: width / 2 }, buildGlyphs(palette.gold, 11)),
+    net: buildNet(width, height, buildGlyphs(palette.gold, 13), pane),
+    writer: buildWriter(width, height, { ...headline, text: STORM_COPY.answer, accent: STORM_COPY.answerAccent, x: width / 2 }, palette),
     palette,
     glow,
   }
@@ -82,10 +85,12 @@ export function drawScene(context: CanvasRenderingContext2D, scene: Scene, u: nu
   context.clearRect(0, 0, width, height)
 
   if (u < PHASE.shatter[0]) {
-    drawNet(context, scene.net, impact, { time, heat: smooth(storm), wave: 0, gather: 0, alpha: 1 }, palette)
-    const shake = 0.35 + 3.2 * storm ** 3 + crack * 1.6 * (1 - crack * 0.7)
+    const stream = { storm, speed: symbolSpeed(storm, crack) * (width / 1440) ** 0.5 }
+    drawNet(context, scene.net, impact, { time, heat: smooth(storm), wave: 0, alpha: 1, stream }, palette)
+    const buzz = shake(time, storm)
+    const onset = Math.min(1, storm * 20)
     context.save()
-    context.translate((Math.sin(time * 61) * shake * Math.min(1, storm * 20)) / 2, (Math.sin(time * 53) * shake * Math.min(1, storm * 20)) / 3)
+    context.translate(buzz.x * onset, buzz.y * onset)
     context.globalAlpha = storm
     context.drawImage(scene.glow, pane.x - GLOW_REACH, pane.y - GLOW_REACH, pane.w + GLOW_REACH * 2, pane.h + GLOW_REACH * 2)
     context.globalAlpha = 1
@@ -106,7 +111,6 @@ export function drawScene(context: CanvasRenderingContext2D, scene: Scene, u: nu
       time,
       heat: 1 - shatter,
       wave: shatter < 0.6 ? (shatter / 0.6) * Math.hypot(width, height) : 0,
-      gather: progress(u, PHASE.neural),
       alpha: 1 - progress(u, PHASE.netOff),
     },
     palette,
@@ -115,4 +119,6 @@ export function drawScene(context: CanvasRenderingContext2D, scene: Scene, u: nu
   drawChips(context, scene.chips, shatter, time, 1 - progress(u, CHIPS_OFF))
   drawShards(context, scene.shards, shatter, width, height)
   context.restore()
+  // Written over the falling glass, and handed over to the real type as that fades in.
+  drawWriter(context, scene.writer, progress(u, PHASE.write), 1 - progress(u, PHASE.title), time, palette)
 }

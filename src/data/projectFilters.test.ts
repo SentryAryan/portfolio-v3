@@ -4,7 +4,17 @@ import { maskPhone } from './phone'
 
 describe('filterProjects', () => {
   test('All keeps every project', () => {
-    expect(filterProjects(PROJECTS, 'All')).toHaveLength(5)
+    expect(filterProjects(PROJECTS, 'All')).toHaveLength(PROJECTS.length)
+  })
+
+  test('gives every project with a screen a picture that exists in public/work', () => {
+    const files = Object.keys(import.meta.glob('../../public/work/*.webp')).map((path) => path.split('/public')[1])
+
+    for (const { view } of PROJECTS) if (view) expect(files).toContain(view.image)
+  })
+
+  test('opens a screen for every project but the one still being built', () => {
+    expect(PROJECTS.filter((project) => !project.view).map((project) => project.name)).toEqual(['Clear Energy'])
   })
 
   test('every chip matches at least one project', () => {

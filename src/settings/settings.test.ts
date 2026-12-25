@@ -8,7 +8,11 @@ describe('parseSettings', () => {
   })
 
   test('restores a stored choice', () => {
-    expect(parseSettings('{"theme":"ember","soundOn":true}', '')).toMatchObject({ theme: 'ember', soundOn: true })
+    expect(parseSettings('{"theme":"ember"}', '')).toMatchObject({ theme: 'ember' })
+  })
+
+  test('starts every visit with sound off, since browsers will not autoplay it', () => {
+    expect(parseSettings('{"soundOn":true}', '').soundOn).toBe(false)
   })
 
   test('lets the URL override storage so an option can be linked', () => {

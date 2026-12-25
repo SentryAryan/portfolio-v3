@@ -11,9 +11,9 @@ const MAX_DPR = 1.5
 /** More scroll than this in one frame is a jump, and stays silent. */
 const JUMP = 0.5
 /** Past this the glass and net are gone, so the canvas is left empty. */
-const CANVAS_END = 1.75
+const CANVAS_END = 1.85
 /** Height of the headline block's centre, as a fraction of the stage. */
-const ANSWER_TOP = 0.22
+const ANSWER_TOP = 0.46
 
 export interface StormRefs {
   section: RefObject<HTMLElement | null>
@@ -40,14 +40,17 @@ function placeText({ problem, answer }: StormRefs, u: number): void {
     problem.current.style.opacity = String(1 - gone)
     problem.current.style.transform = `translateY(${-40 * gone}px)`
   }
+  // The words hold the middle of the screen, then clear it for the card.
   const lift = smooth(progress(u, PHASE.move))
   if (answer.current) {
-    const shown = progress(u, PHASE.title)
-    answer.current.style.opacity = String(shown)
-    answer.current.style.transform = `translateY(${-0.02 * lift * window.innerHeight}px)`
+    answer.current.style.opacity = String(progress(u, PHASE.title) * (1 - lift))
+    answer.current.style.transform = `translateY(${-0.22 * lift * window.innerHeight}px)`
     const headline = answer.current.firstElementChild as HTMLElement
-    headline.style.backgroundPositionX = `${100 - 100 * progress(u, [PHASE.title[0], PHASE.move[0]])}%`
-    ;(answer.current.lastElementChild as HTMLElement).style.opacity = String(progress(u, PHASE.sub))
+    // A sweep of light crosses the finished words.
+    headline.style.setProperty('--shine', `${100 - 100 * progress(u, [PHASE.title[1], PHASE.sub[1]])}%`)
+    const sub = answer.current.lastElementChild as HTMLElement
+    sub.style.opacity = String(progress(u, PHASE.sub))
+    sub.style.translate = `0 ${14 * (1 - progress(u, PHASE.sub))}px`
   }
 }
 
