@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { bodyPose, journeyPose, JOURNEY_UNITS, STEP } from './timeline'
+import { arrives, bodyPose, journeyPose, JOURNEY_UNITS, STEP } from './timeline'
 
 const at = (u: number) => journeyPose(u, 1440, 760)
 
@@ -81,5 +81,19 @@ describe('bodyPose', () => {
 
   test('has him holding the mountain high once it is lifted', () => {
     expect(bodyPose(STEP.lift[1] + 0.05)).toBe(7)
+  })
+})
+
+describe('arrives', () => {
+  const at = STEP.arrive[0]
+
+  test('is true only as he drops in on the way down', () => {
+    expect(arrives(at - 0.05, at)).toBe(true)
+    expect(arrives(at, at + 0.05)).toBe(false)
+    expect(arrives(at + 0.05, at - 0.05)).toBe(false)
+  })
+
+  test('stays quiet when the page jumps straight past', () => {
+    expect(arrives(-1, 4)).toBe(false)
   })
 })

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react'
 import type { Shipped } from '../data/showcase'
 import { LINKS } from '../data/site'
 import { scroller } from '../scroll/scroller'
@@ -86,7 +86,7 @@ export function ProjectDialog({ projects, index, onChange }: ProjectDialogProps)
               </dd>
             </dl>
             <button type="button" className="project-brief" aria-expanded={detailed} onClick={() => setDetailed((value) => !value)}>
-              <Plus size={14} aria-hidden="true" />
+              {detailed ? <Minus size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
               {detailed ? 'Hide what was built' : 'Show what was built'}
             </button>
             {detailed && (

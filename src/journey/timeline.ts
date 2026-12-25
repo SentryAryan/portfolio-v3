@@ -142,6 +142,13 @@ export function journeyPose(u: number, width: number, height: number): JourneyPo
   }
 }
 
+/** A move longer than this is a jump from the menu, not his arrival being watched. */
+const ARRIVAL_JUMP = 1
+
+/** True on the frame scrolling carries the viewer down past the moment he drops in. */
+export const arrives = (previous: number, u: number): boolean =>
+  previous < STEP.arrive[0] && u >= STEP.arrive[0] && u - previous < ARRIVAL_JUMP
+
 /** Active while the section holds the screen and he has not yet left. */
 export const onStage = (u: number): boolean => u >= 0 && u < JOURNEY_UNITS
 

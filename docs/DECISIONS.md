@@ -53,6 +53,15 @@ unread count climbs, as in the reference. About ten राम and ॐ
 (six on phones) stream in from the sides and top to the inbox, faster as the blow nears. They replace
 the ones that sat still on the joints, so the count stays low.
 
+### A shankh announces Hanuman Ji
+As he drops onto the journey, one soft conch call sounds: synthesised like the other effects, quieter
+and longer than the battle conch, only with sound on, and at most once every eight seconds.
+
+### Phones get both journey texts
+Portrait screens used to drop the second text of each panel. Both now share one spot: the first leaves
+with the old page and the second arrives with the new one, so nothing gets taller. The footnote sits
+above the card there, out of the flight's way.
+
 ### Light first on the journey
 The journey opens as the reference's does: the light line is drawn from the left on an empty screen,
 and the content follows in order (heading word by word, left copy, card, the before-to-after wipe,
