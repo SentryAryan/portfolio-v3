@@ -11,9 +11,6 @@ const MODEL_LABELS = { auto: 'Auto', procedural: 'Procedural', glb: '.glb' } as 
 const AUDIO_LABELS = { temple: 'Quiet Temple Drone', tanpura: 'Warm Tanpura Pulse', clicks: 'Clicks Only' } as const
 const CLICK_LABELS = { auto: 'File if present', synth: 'Synth bell' } as const
 
-/** Shown while developing, and on the deployed site with ?studio in the address. */
-const ENABLED = import.meta.env.DEV || new URLSearchParams(window.location.search).has('studio')
-
 interface ChoiceProps<T extends string> {
   legend: string
   options: readonly T[]
@@ -99,7 +96,6 @@ function Panel({ id }: { id: string }) {
 export function StudioPanel() {
   const [open, setOpen] = useState(false)
   const panel = useId()
-  if (!ENABLED) return null
   const Icon = open ? X : SlidersHorizontal
 
   return (

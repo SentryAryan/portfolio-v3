@@ -26,7 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'temple',
   light: null,
   model: 'auto',
-  audio: 'temple',
+  audio: 'tanpura',
   click: 'auto',
   soundOn: false,
 }
@@ -44,6 +44,12 @@ function readStored(stored: string | null): Record<string, unknown> {
     return {}
   }
 }
+
+/**
+ * What to save after a choice: what was picked before, plus this. Defaults are
+ * never written down, so changing one still reaches returning visitors.
+ */
+export const remember = (stored: string | null, patch: Partial<Settings>): string => JSON.stringify({ ...readStored(stored), ...patch })
 
 /** Precedence: URL query, then stored choice, then default. */
 export function parseSettings(stored: string | null, search: string): Settings {

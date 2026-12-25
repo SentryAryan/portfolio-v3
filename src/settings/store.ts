@@ -2,9 +2,9 @@ import { useSyncExternalStore } from 'react'
 import { LIGHTING, type LightingPreset } from '../config/lighting'
 import type { LightId } from '../config/options'
 import { THEMES, type Theme } from '../config/themes'
-import { parseSettings, type Settings } from './settings'
+import { parseSettings, remember, type Settings } from './settings'
 
-const STORAGE_KEY = 'portfolio-settings'
+const STORAGE_KEY = 'portfolio-choices'
 
 function readStorage(): string | null {
   try {
@@ -20,7 +20,7 @@ const listeners = new Set<() => void>()
 export function updateSettings(patch: Partial<Settings>): void {
   current = { ...current, ...patch }
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(current))
+    window.localStorage.setItem(STORAGE_KEY, remember(readStorage(), patch))
   } catch {
     // See readStorage.
   }
