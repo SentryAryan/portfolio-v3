@@ -26,5 +26,9 @@ export function createCooldown(windowMs: number): (target: object, now: number) 
   }
 }
 
+/** The optional files that were in public/audio at build time; asking for the others only logs 404s. */
+export const shippedFiles = (wanted: readonly string[], present: readonly string[]): string[] =>
+  wanted.filter((url) => present.includes(url.slice(url.lastIndexOf('/') + 1)))
+
 export const isAudioType = (contentType: string): boolean =>
   contentType.startsWith('audio/') || contentType === 'application/ogg'

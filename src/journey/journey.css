@@ -427,7 +427,7 @@
   font-style: normal;
 }
 
-/* Portrait screens: heading, card, one line of copy, and the flight underneath. */
+/* Portrait screens: heading, one piece of copy, card, and the flight underneath. */
 @media (orientation: portrait) {
   .journey-panel {
     grid-template-columns: minmax(0, 1fr);
@@ -439,16 +439,56 @@
     width: min(100%, 37svh);
   }
 
-  .journey-left {
+  .journey-side {
     text-align: center;
   }
 
-  .journey-right {
-    display: none;
+  /* Both texts share one spot: the first leaves with the old page, the second arrives with the new. */
+  .journey:not(.journey-static) .journey-panel header {
+    grid-row: 1;
+  }
+
+  .journey:not(.journey-static) .journey-side {
+    grid-area: 2 / 1;
+  }
+
+  /* Above the card here: below it, Hanuman Ji and the mountain would cover it. */
+  .journey:not(.journey-static) .journey-footnote {
+    grid-row: 3;
+  }
+
+  .journey:not(.journey-static) .journey-card {
+    grid-row: 4;
+  }
+
+  .journey:not(.journey-static) .journey-left {
+    opacity: calc(1 - var(--right, 0) * 4);
+  }
+
+  .journey:not(.journey-static) .journey-right {
+    opacity: calc(var(--right, 0) * 4 - 1);
   }
 
   .journey-side p {
     max-width: 30rem;
+  }
+}
+
+/* A short phone: the note keeps its one line, so the card stays on screen. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .journey-panel .journey-note {
+    margin-top: 0.5rem;
+    padding: 0.35rem 0.7rem;
+  }
+
+  .journey-note :is(small, span) {
+    display: none;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 600px) {
+  .journey:not(.journey-static) .journey-card {
+    width: min(100%, 33svh);
   }
 }
 

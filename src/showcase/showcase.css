@@ -216,6 +216,8 @@
 
 .project-screen {
   display: flex;
+  /* A quick second press on an arrow would select the picture and paint it in the selection colour. */
+  user-select: none;
   min-width: 0;
   align-items: center;
   justify-content: space-between;

@@ -1,5 +1,5 @@
 import type { AudioId, ClickId } from '../config/options'
-import { createCooldown, isAudioType, velocityToMix } from './math'
+import { createCooldown, isAudioType, shippedFiles, velocityToMix } from './math'
 import { playEffect, type Effect } from './effects'
 
 const LOOP_FILES = ['/audio/drone-loop.ogg', '/audio/drone-loop.mp3']
@@ -193,8 +193,8 @@ export class AudioEngine {
 
   private loadAssets(context: AudioContext): Promise<void> {
     this.assets ??= (async () => {
-      this.clickBuffer = await loadBuffer(context, CLICK_FILE)
-      for (const url of LOOP_FILES) {
+      for (const url of shippedFiles([CLICK_FILE], __AUDIO_FILES__)) this.clickBuffer = await loadBuffer(context, url)
+      for (const url of shippedFiles(LOOP_FILES, __AUDIO_FILES__)) {
         this.loop = await loadBuffer(context, url)
         if (this.loop) return
       }

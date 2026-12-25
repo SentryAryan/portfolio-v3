@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { createCooldown, isAudioType, velocityToMix } from './math'
+import { createCooldown, isAudioType, shippedFiles, velocityToMix } from './math'
 
 describe('createCooldown', () => {
   test('blocks the same target until the window passes, not other targets', () => {
@@ -10,6 +10,19 @@ describe('createCooldown', () => {
     expect(ready(a, 50)).toBe(false)
     expect(ready(b, 50)).toBe(true)
     expect(ready(a, 150)).toBe(true)
+  })
+})
+
+describe('shippedFiles', () => {
+  const wanted = ['/audio/drone-loop.ogg', '/audio/drone-loop.mp3']
+
+  test('asks for nothing when only the notes are in the folder', () => {
+    expect(shippedFiles(wanted, ['README.txt'])).toEqual([])
+  })
+
+  test('keeps the wanted order for the files that are there', () => {
+    expect(shippedFiles(wanted, ['drone-loop.mp3', 'click.mp3'])).toEqual(['/audio/drone-loop.mp3'])
+    expect(shippedFiles(wanted, ['drone-loop.mp3', 'drone-loop.ogg'])).toEqual(wanted)
   })
 })
 

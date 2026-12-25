@@ -1,10 +1,11 @@
 /**
  * Battle sounds in a temple vocabulary, all synthesised: struck gada metal,
- * nagada drum, shankh (conch), ghanta (temple bell) and breaking glass.
+ * nagada drum, shankh (conch), ghanta (temple bell) and breaking glass. The arrival call is a
+ * gentler shankh of its own, as blown to herald a deity.
  */
 import { random } from '../storm/fracture'
 
-export type Effect = 'clash' | 'strike' | 'shatter'
+export type Effect = 'clash' | 'strike' | 'shatter' | 'arrival'
 
 const LEVEL = 0.55
 
@@ -73,7 +74,58 @@ function conch(context: BaseAudioContext, out: AudioNode, at: number): void {
   }
 }
 
+/**
+ * One long shankh call: the note scoops up into pitch, swells, is held with the
+ * breath wavering, then lifts a little as it dies away.
+ */
+function heraldConch(context: BaseAudioContext, out: AudioNode): void {
+  const start = context.currentTime
+  const end = start + 3.8
+  const gain = new GainNode(context, { gain: 0 })
+  gain.gain.setValueAtTime(0, start)
+  gain.gain.linearRampToValueAtTime(0.55, start + 0.5)
+  gain.gain.linearRampToValueAtTime(1, start + 1.6)
+  gain.gain.setValueAtTime(1, start + 2.4)
+  gain.gain.exponentialRampToValueAtTime(0.001, end)
+  // Opens as the breath builds, so the note brightens without turning harsh.
+  const filter = new BiquadFilterNode(context, { type: 'lowpass', frequency: 600, Q: 2 })
+  filter.frequency.linearRampToValueAtTime(1300, start + 1.6)
+  filter.frequency.linearRampToValueAtTime(800, end)
+  filter.connect(gain).connect(out)
+
+  const vibrato = new OscillatorNode(context, { frequency: 4.6 })
+  const depth = new GainNode(context, { gain: 0 })
+  depth.gain.setValueAtTime(0, start + 0.8)
+  depth.gain.linearRampToValueAtTime(2.2, start + 2)
+  vibrato.connect(depth)
+  vibrato.start(start)
+  vibrato.stop(end)
+
+  const voices: [number, number, OscillatorType][] = [
+    [1, 0.2, 'triangle'],
+    [1.003, 0.08, 'sawtooth'],
+    [2, 0.05, 'sine'],
+    [3, 0.025, 'sine'],
+  ]
+  for (const [ratio, level, type] of voices) {
+    const oscillator = new OscillatorNode(context, { frequency: 214 * ratio, type })
+    oscillator.frequency.setValueAtTime(214 * ratio, start)
+    oscillator.frequency.exponentialRampToValueAtTime(233 * ratio, start + 0.7)
+    oscillator.frequency.setValueAtTime(233 * ratio, start + 2.6)
+    oscillator.frequency.linearRampToValueAtTime(240 * ratio, end)
+    depth.connect(oscillator.frequency)
+    const share = new GainNode(context, { gain: level })
+    oscillator.connect(share).connect(filter)
+    oscillator.start(start)
+    oscillator.stop(end)
+  }
+  // The breath through the shell.
+  noise(context, out, { level: 0.03, attack: 0.5, decay: 2.6 }, 'bandpass', 700, 1.5)
+}
+
 const EFFECTS: Record<Effect, (context: BaseAudioContext, out: AudioNode) => void> = {
+  // Hanuman Ji drops in.
+  arrival: heraldConch,
   // Two gadas meet: crunch of metal, drum, a long bronze ring, then the conch.
   clash(context, out) {
     noise(context, out, { level: 0.8, decay: 0.28 }, 'bandpass', 2400, 0.7)

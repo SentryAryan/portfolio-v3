@@ -1,9 +1,13 @@
 import { useEffect, type RefObject } from 'react'
+import { audioEngine } from '../audio/AudioEngine'
+import { createCooldown } from '../audio/math'
 import { readPalette, type Palette } from '../storm/pane'
 import { journeyStore } from './store'
-import { journeyPose, lineY, onStage, sectionUnits, type JourneyPose, type Reveal } from './timeline'
+import { arrives, journeyPose, lineY, onStage, sectionUnits, type JourneyPose, type Reveal } from './timeline'
 
 const MAX_DPR = 1.25
+/** Scrolling to and fro over the arrival must not stack one call on another. */
+const ARRIVAL_REST_MS = 8000
 
 export interface JourneyRefs {
   section: RefObject<HTMLElement | null>
@@ -116,6 +120,8 @@ export function useJourney(refs: JourneyRefs, reducedMotion: boolean, theme: str
     if (!section || !canvas || !track || !context) return
 
     let frame = 0
+    let previous: number | null = null
+    const rested = createCooldown(ARRIVAL_REST_MS)
     let size = { width: 1, height: 1 }
     let palette = readPalette()
     const cards = Array.from(track.querySelectorAll<HTMLElement>('.journey-card'))
@@ -128,6 +134,8 @@ export function useJourney(refs: JourneyRefs, reducedMotion: boolean, theme: str
     const render = (now: number) => {
       const u = sectionUnits(section.getBoundingClientRect().top, size.height)
       journeyStore.set({ active: onStage(u), u, stage: size })
+      if (previous !== null && arrives(previous, u) && rested(section, now)) audioEngine.effect('arrival')
+      previous = u
       const pose = journeyPose(u, size.width, size.height)
       placePanels(track, cards, pose, size.width)
       drawPath(context, pose, size.width, size.height, now / 1000, palette)
