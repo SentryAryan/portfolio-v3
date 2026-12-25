@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useAnalytics } from './analytics/useAnalytics'
 import { useAudio } from './audio/useAudio'
 import { Header } from './components/Header'
 import { useSectionLinks } from './components/nav/useSectionLinks'
@@ -24,6 +25,7 @@ export default function App() {
   const { theme } = useLook()
   useScrollExperience(reducedMotion, theme)
   useAudio()
+  useAnalytics()
   useSectionLinks(reducedMotion)
 
   useEffect(() => {

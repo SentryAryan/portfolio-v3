@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
+import { track as capture } from '../analytics/analytics'
 import { fling, glide, START, wrap, type Marquee } from './marquee'
 
 /** Sideways travel, in pixels, that turns a press into a drag. */
@@ -71,6 +72,7 @@ export function useGallery(track: RefObject<HTMLUListElement | null>, reducedMot
         // Captured only now, so a plain click still lands on the card.
         row.setPointerCapture(event.pointerId)
         row.classList.add('is-held')
+        capture('gallery_dragged')
       }
       const dx = event.clientX - lastX
       speed = (-dx / Math.max(1, event.timeStamp - lastAt)) * 1000

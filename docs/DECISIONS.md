@@ -4,6 +4,14 @@ Newest first. Each entry says what was decided and why.
 
 ## V4
 
+### Analytics
+PostHog, loaded after the page so it never delays it. `section_viewed` (once per visit) shows how far
+people get; `section_left` (every stay: seconds, depth, whether they left the site there) shows what
+holds them and where they give up; `section_action` names presses; `page_ready` times the loading
+screen. Web vitals and errors are captured too. Every event carries `site: portfolio`, because the
+PostHog project also receives other apps. No email address or phone number is sent by these events.
+The token comes from the environment; without it the site runs with analytics off.
+
 ### The shatter, measured against the reference
 The reference was measured in the browser rather than judged from stills. The inbox buzzes at about
 9.5 Hz, widening from a third of a pixel to four. There is almost no web at first. The symbols rush

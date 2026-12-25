@@ -37,7 +37,7 @@ function CardBody({ label, value, icon: Icon }: Pick<Channel, 'label' | 'value' 
 
 function ChannelCard({ href, ...body }: Channel) {
   return (
-    <a href={href} className={CARD} {...(href.startsWith('https') && { target: '_blank', rel: 'noreferrer' })}>
+    <a href={href} className={href.startsWith('tel:') ? `${CARD} ph-no-capture` : CARD} {...(href.startsWith('https') && { target: '_blank', rel: 'noreferrer' })}>
       <CardBody {...body} />
       <ArrowUpRight className="shrink-0 text-muted" size={18} aria-hidden="true" />
     </a>
@@ -50,7 +50,7 @@ function PhoneCard() {
   if (revealed) return <ChannelCard label="Phone" value={LINKS.phone} href={`tel:${LINKS.phone}`} icon={Phone} />
 
   return (
-    <button type="button" className={CARD} onClick={() => setRevealed(true)}>
+    <button type="button" className={`${CARD} ph-no-capture`} data-track="Reveal phone" onClick={() => setRevealed(true)}>
       <CardBody label="Phone · click to reveal" value={maskPhone(LINKS.phone)} icon={Phone} />
     </button>
   )
