@@ -16,8 +16,7 @@ npm run preview  # serve the build
 
 ## Pick your favourites
 
-Use the **Studio** button (bottom left) or the address bar. Studio shows in development;
-on a deployed build add `?studio`.
+Use the **Studio** button (bottom left) or the address bar. Studio is on the public site too.
 
 | Query | Values |
 |---|---|

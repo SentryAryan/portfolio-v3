@@ -4,6 +4,10 @@ Newest first. Each entry says what was decided and why.
 
 ## V4
 
+### Studio is for visitors
+The Studio button shows on the public site, not only in development. The default sound mood is Warm
+Tanpura Pulse. Only what a visitor picks is saved, so a later change of default still reaches them.
+
 ### Analytics
 PostHog, loaded after the page so it never delays it. `section_viewed` (once per visit) shows how far
 people get; `section_left` (every stay: seconds, depth, whether they left the site there) shows what

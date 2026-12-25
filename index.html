@@ -9,7 +9,9 @@
     <title>Aryan Srivastava · Full Stack Engineer</title>
     <style>
       /* The loading screen: here, not in the bundle, so it is there from the first paint. */
-      body { margin: 0; background: #0a0705; }
+      /* In a layer, so the stylesheet's own page background still wins; the colour alone, never the
+         shorthand, which wiped the grid and glows drawn as background images. */
+      @layer base { body { margin: 0; background-color: #0a0705; } }
       #boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #0a0705; transition: opacity 0.5s ease; animation: boot-give-up 0s 12s forwards; }
       /* Should the scripts never run, the screen still clears by itself. */
       @keyframes boot-give-up { to { opacity: 0; visibility: hidden; } }
