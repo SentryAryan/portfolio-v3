@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { describePress } from './actions'
-import { enter, leave, NEW_VISIT } from './sections'
+import { across, enter, leave, NEW_VISIT } from './sections'
 
 describe('a visit through the sections', () => {
   test('counts a section as viewed only the first time', () => {
@@ -27,6 +27,26 @@ describe('a visit through the sections', () => {
 
     expect(leave(passing.visit, 300, false).events).toEqual([])
     expect(leave(passing.visit, 300, true).events).toHaveLength(1)
+  })
+})
+
+describe('the section on screen', () => {
+  // The journey starts one screen before the hero ends, and is painted over it.
+  const boxes = [
+    { section: 'hero', top: -1247, height: 1761 },
+    { section: 'journey', top: -220, height: 5355 },
+  ]
+
+  test('is the later one where two sections overlap', () => {
+    expect(across(boxes, 734)?.section).toBe('journey')
+  })
+
+  test('says how much of it has been reached', () => {
+    expect(across([{ section: 'about', top: 0, height: 1468 }], 734)).toEqual({ section: 'about', depth: 0.5 })
+  })
+
+  test('is none when nothing crosses the middle', () => {
+    expect(across([{ section: 'about', top: 500, height: 100 }], 734)).toBeNull()
   })
 })
 

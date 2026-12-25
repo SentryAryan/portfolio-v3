@@ -2,16 +2,14 @@ import { useEffect } from 'react'
 import { booted } from '../boot'
 import { describePress } from './actions'
 import { initAnalytics, track } from './analytics'
-import { enter, leave, NEW_VISIT, SECTIONS, type Visit, type VisitEvent } from './sections'
+import { across, enter, leave, NEW_VISIT, SECTIONS, type Visit, type VisitEvent } from './sections'
 
-/** The section across the middle of the screen, and how much of it has been reached. */
 function inView(): { section: string; depth: number } | null {
-  for (const id of SECTIONS) {
-    const rect = document.getElementById(id)?.getBoundingClientRect()
-    if (!rect || rect.top > window.innerHeight / 2 || rect.bottom <= window.innerHeight / 2) continue
-    return { section: id, depth: Math.min(1, Math.max(0, (window.innerHeight - rect.top) / rect.height)) }
-  }
-  return null
+  const boxes = SECTIONS.flatMap((section) => {
+    const rect = document.getElementById(section)?.getBoundingClientRect()
+    return rect ? [{ section, top: rect.top, height: rect.height }] : []
+  })
+  return across(boxes, window.innerHeight)
 }
 
 export function useAnalytics(): void {

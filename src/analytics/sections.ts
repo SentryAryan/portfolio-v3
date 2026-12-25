@@ -23,6 +23,23 @@ export const NEW_VISIT: Visit = { current: null, seen: [] }
 
 const position = (section: string): number => SECTIONS.indexOf(section as (typeof SECTIONS)[number]) + 1
 
+/** Where a section sits against the screen, as `getBoundingClientRect` gives it. */
+export interface Box {
+  section: string
+  top: number
+  height: number
+}
+
+/**
+ * The section across the middle of the screen and how much of it has been
+ * reached. Boxes come in page order: where two overlap, the later one is on top.
+ */
+export function across(boxes: readonly Box[], screen: number): { section: string; depth: number } | null {
+  const found = boxes.findLast(({ top, height }) => top <= screen / 2 && top + height > screen / 2)
+  if (!found) return null
+  return { section: found.section, depth: Math.min(1, Math.max(0, (screen - found.top) / found.height)) }
+}
+
 /** Ends the stay in progress. `exit` marks one ended by leaving the page. */
 export function leave(visit: Visit, now: number, exit: boolean): { visit: Visit; events: VisitEvent[] } {
   const { current } = visit
