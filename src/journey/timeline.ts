@@ -6,18 +6,29 @@
  */
 import { clamp, lerp, progress, smooth, type Point, type Span } from '../storm/timeline'
 
-export const JOURNEY_UNITS = 4.4
+export const JOURNEY_UNITS = 6.3
 
 export const STEP = {
-  arrive: [0, 0.5],
-  catch: [0.12, 0.52],
-  wipe1: [0.55, 1.05],
-  out: [1.3, 2.2],
-  wipe2: [2.15, 2.6],
-  rise: [2.2, 2.65],
-  lift: [2.75, 3.12],
-  back: [3.22, 4.0],
-  leave: [4.05, 4.4],
+  // The light crosses first, carrying the Gada; he drops in and takes it.
+  ride: [0, 0.6],
+  arrive: [0.3, 0.8],
+  catch: [0.65, 0.98],
+  // The first panel follows, one piece at a time.
+  title1: [0.75, 1.1],
+  left1: [1.0, 1.35],
+  card1: [1.2, 1.6],
+  wipe1: [1.7, 2.2],
+  right1: [2.25, 2.6],
+  out: [2.9, 3.8],
+  title2: [3.1, 3.45],
+  left2: [3.3, 3.65],
+  card2: [3.45, 3.85],
+  wipe2: [3.85, 4.3],
+  rise: [3.8, 4.25],
+  right2: [4.25, 4.6],
+  lift: [4.55, 4.92],
+  back: [5.1, 5.9],
+  leave: [5.95, 6.3],
 } as const satisfies Record<string, Span>
 
 /**
@@ -25,8 +36,8 @@ export const STEP = {
  * Neighbouring keys differ by at most one, so he never passes through a pose.
  */
 const POSE_KEYS: readonly (readonly [number, number])[] = [
-  [0, 0], [0.22, 1], [0.52, 2], [1.2, 2], [1.55, 3], [1.95, 3], [2.25, 4], [2.55, 4],
-  [2.76, 5], [2.93, 6], [3.15, 7], [3.24, 7], [3.52, 8], [3.82, 8], [4.04, 9], [4.4, 8],
+  [0, 0], [0.55, 0], [0.75, 1], [0.98, 2], [2.8, 2], [3.15, 3], [3.55, 3], [3.85, 4], [4.4, 4],
+  [4.56, 5], [4.73, 6], [4.95, 7], [5.1, 7], [5.4, 8], [5.7, 8], [5.92, 9], [6.3, 8],
 ]
 
 export function bodyPose(u: number): number {
@@ -36,6 +47,14 @@ export function bodyPose(u: number): number {
   const [fromAt, from] = POSE_KEYS[next - 1]
   const [toAt, to] = POSE_KEYS[next]
   return lerp(from, to, smooth((u - fromAt) / (toAt - fromAt)))
+}
+
+/** How far each piece of a panel has come in, 0 to 1. */
+export interface Reveal {
+  title: number
+  left: number
+  card: number
+  right: number
 }
 
 export interface JourneyPose {
@@ -49,12 +68,17 @@ export interface JourneyPose {
   /** Turn towards the direction of travel, and lean into it; radians. */
   yaw: number
   lean: number
+  /** How far along the whole path the light has reached; past one viewport on the second panel. */
+  head: number
+  /** Where the Gada rides the light before he takes it. */
+  gada: Point
   /** How far the Gada has travelled into his hand. */
   caught: number
   /** Where the mountain stands before it is lifted, and how far it has moved to his palm. */
   mountain: Point
   lifted: number
   wipes: [number, number]
+  reveals: [Reveal, Reveal]
 }
 
 const step = (u: number, span: Span) => smooth(progress(u, span))
@@ -91,6 +115,10 @@ export function journeyPose(u: number, width: number, height: number): JourneyPo
   const flightOut = Math.min(1, goingOut * 1.8)
   const flightBack = Math.min(1, goingBack * 1.8)
 
+  // The light runs ahead with the Gada; once he overtakes it, it follows him.
+  const lead = lerp(-width * 0.04, width * 0.55, step(u, STEP.ride))
+  const head = arrive < 1 ? lead : Math.max(lead, hero.x + pan * width)
+
   return {
     body: bodyPose(u),
     pan,
@@ -98,6 +126,8 @@ export function journeyPose(u: number, width: number, height: number): JourneyPo
     unit,
     yaw: 0.3 + flightOut * 0.75 - flightBack * 1.25 - leave * 0.3,
     lean: -flightOut * 0.62 + flightBack * 0.5,
+    head,
+    gada: { x: lead, y: lineY(lead, width, height) - unit * 0.3 },
     caught: step(u, STEP.catch),
     mountain: {
       x: width * (1 + (portrait ? 0.78 : 0.87) - pan),
@@ -105,6 +135,10 @@ export function journeyPose(u: number, width: number, height: number): JourneyPo
     },
     lifted: step(u, STEP.lift),
     wipes: [step(u, STEP.wipe1), step(u, STEP.wipe2)],
+    reveals: [
+      { title: step(u, STEP.title1), left: step(u, STEP.left1), card: step(u, STEP.card1), right: step(u, STEP.right1) },
+      { title: step(u, STEP.title2), left: step(u, STEP.left2), card: step(u, STEP.card2), right: step(u, STEP.right2) },
+    ],
   }
 }
 

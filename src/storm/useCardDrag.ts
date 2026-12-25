@@ -14,7 +14,7 @@ export function useCardDrag(card: RefObject<HTMLDivElement | null>, flip: Flip, 
 
     const down = (event: PointerEvent) => {
       const onButton = (event.target as HTMLElement).closest('button')
-      if (event.button !== 0 || onButton || !element.classList.contains('is-landed')) return
+      if (event.button !== 0 || onButton || !element.classList.contains('is-in')) return
       pointer = event.pointerId
       lastX = event.clientX
       lastAt = event.timeStamp
@@ -26,7 +26,7 @@ export function useCardDrag(card: RefObject<HTMLDivElement | null>, flip: Flip, 
 
     const move = (event: PointerEvent) => {
       if (event.pointerId !== pointer) return
-      const width = element.offsetWidth
+      const width = element.getBoundingClientRect().width
       const dx = event.clientX - lastX
       const elapsed = Math.max(1, event.timeStamp - lastAt)
       speed = (dx / width) * (180 / elapsed)

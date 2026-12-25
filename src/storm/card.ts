@@ -8,7 +8,7 @@ import { cardAngle, clamp, easeOut, PHASE, progress } from './timeline'
 /** How far it leans and steps back at edge-on. */
 const LEAN = 15
 const STEP_BACK = 300
-/** From this angle the card has landed, and may be turned by hand. */
+/** From this angle the card has landed. */
 const LANDED = 539.5
 
 export interface CardElements {
@@ -24,8 +24,8 @@ export function placeCard({ card, slab }: CardElements, u: number, flip: Flip, n
 
   const scrolled = cardAngle(u)
   const landed = scrolled >= LANDED
-  // A hand still on the card keeps it; it swings back once let go.
-  if (!landed && !flip.held() && flip.flipped()) flip.reset(now)
+  // The visitor's turn is theirs for as long as the card is up; it is forgotten once the card has gone.
+  if (entered === 0 && flip.target() !== 0) flip.reset()
   const angle = scrolled + flip.turn(now)
   const edge = edgeOn(angle)
   slab.style.transform = `translateZ(${-STEP_BACK * edge}px) rotateX(2deg) rotateY(${angle}deg) rotateX(${LEAN * edge}deg)`
@@ -34,11 +34,16 @@ export function placeCard({ card, slab }: CardElements, u: number, flip: Flip, n
   card.style.setProperty('--card-face', String(Math.abs(facing)))
   card.style.setProperty('--card-versus', String(angle > 380 ? clamp(1 - Math.abs(angle - 450) / 24) : 0))
 
-  if (card.classList.contains('is-landed') !== landed) {
-    card.classList.toggle('is-landed', landed)
+  // It can be turned, by button or by hand, for as long as it is on screen.
+  const present = entered > 0.6
+  if (card.classList.contains('is-in') !== present) {
+    card.classList.toggle('is-in', present)
     const button = card.querySelector('button')
-    if (button) button.tabIndex = landed ? 0 : -1
+    if (button) button.tabIndex = present ? 0 : -1
   }
+  card.classList.toggle('is-landed', landed)
+  // Which side the turn under way will show, for the button's wording.
+  card.dataset.demo = String(Math.cos(((scrolled + flip.target()) * Math.PI) / 180) > 0)
   // Only the face turned towards the viewer is read out.
   const demoFacing = facing > 0
   if (slab.dataset.facing !== String(demoFacing)) {

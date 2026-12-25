@@ -1,4 +1,4 @@
-import { createRef, useState, type CSSProperties } from 'react'
+import { createRef, Fragment, useState, type CSSProperties } from 'react'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { FOOTNOTE, PANELS, type Panel } from '../journey/content'
 import { Crafted, Crashing, Generic, Holding } from '../journey/Mockups'
@@ -32,13 +32,26 @@ function Card({ panel }: { panel: Panel }) {
   )
 }
 
+/** The heading word by word, so each can rise into place in turn. */
+function Words({ title, accent }: { title: string; accent: string }) {
+  const plain = title.split(' ')
+  return [...plain, ...accent.split(' ')].map((word, i) => (
+    <Fragment key={word}>
+      {i > 0 && ' '}
+      <span className={i < plain.length ? 'journey-word' : 'journey-word is-accent'} style={{ '--i': i } as CSSProperties}>
+        <span>{word}</span>
+      </span>
+    </Fragment>
+  ))
+}
+
 function Spread({ panel, last }: { panel: Panel; last: boolean }) {
   return (
     <article className="journey-panel" aria-labelledby={`journey-${panel.id}`}>
       <header>
         <p className="journey-eyebrow">{panel.eyebrow}</p>
         <h2 id={`journey-${panel.id}`} className="font-display">
-          {panel.title} <span>{panel.accent}</span>
+          <Words title={panel.title} accent={panel.accent} />
         </h2>
       </header>
       <div className="journey-side journey-left">

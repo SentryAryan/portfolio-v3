@@ -50,10 +50,21 @@ describe('flip', () => {
     const flip = createFlip()
     flip.toggle(0)
 
-    flip.reset(2000)
+    flip.reset()
 
-    expect(flip.turn(3000) % 360).toBe(0)
+    expect(flip.turn(3000)).toBe(0)
     expect(flip.flipped()).toBe(false)
+  })
+
+  test('forgets a whole turn too, not only a half one', () => {
+    const flip = createFlip()
+    flip.grab(0)
+    flip.drag(200, 100)
+    flip.release(0, 0)
+
+    flip.reset()
+
+    expect(flip.turn(3000)).toBe(0)
   })
 
   test('names the side that a press would show', () => {

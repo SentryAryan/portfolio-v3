@@ -34,8 +34,40 @@ describe('journeyPose', () => {
   })
 })
 
+describe('the opening, light first', () => {
+  const panel = (u: number, i: 0 | 1 = 0) => at(u).reveals[i]
+
+  test('starts with nothing but the light entering from the left', () => {
+    expect(panel(0)).toEqual({ title: 0, left: 0, card: 0, right: 0 })
+    expect(at(0).head).toBeLessThanOrEqual(0)
+    expect(at(STEP.ride[1]).head).toBeGreaterThan(1440 * 0.4)
+  })
+
+  test('carries the Gada along the line and then into his hand', () => {
+    const early = at(0.3)
+
+    expect(early.gada.x).toBeCloseTo(early.head)
+    expect(early.caught).toBe(0)
+    expect(at(STEP.catch[1]).caught).toBe(1)
+  })
+
+  test('brings the content in one piece at a time', () => {
+    const order = [STEP.title1, STEP.left1, STEP.card1, STEP.wipe1, STEP.right1].map(([from]) => from)
+
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(panel(STEP.left1[0]).title).toBeGreaterThan(0)
+    expect(panel(STEP.wipe1[0])).toEqual({ title: 1, left: 1, card: 1, right: 0 })
+    expect(panel(STEP.right1[1]).right).toBe(1)
+  })
+
+  test('reveals the second panel only on the way out, and keeps it', () => {
+    expect(panel(STEP.out[0], 1)).toEqual({ title: 0, left: 0, card: 0, right: 0 })
+    expect(panel(STEP.back[1], 1)).toEqual({ title: 1, left: 1, card: 1, right: 1 })
+  })
+})
+
 describe('bodyPose', () => {
-  const samples = Array.from({ length: 441 }, (_, i) => bodyPose(i / 100))
+  const samples = Array.from({ length: JOURNEY_UNITS * 100 + 1 }, (_, i) => bodyPose(i / 100))
 
   test('takes him through all ten poses', () => {
     expect(new Set(samples.map(Math.round)).size).toBe(10)

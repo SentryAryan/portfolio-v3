@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from 'react'
 import { invalidate } from '@react-three/fiber'
 import { audioEngine } from '../audio/AudioEngine'
+import { booted } from '../boot'
 import { showViewfinder } from '../components/nav/aperture'
 import { readPalette } from '../storm/pane'
 import { clamp, smooth, type Point } from '../storm/timeline'
@@ -165,8 +166,9 @@ export function useWar(refs: WarRefs, reducedMotion: boolean, theme: string): vo
       pointer = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null
     }
 
-    // Arriving at the top racks the lens into focus, viewfinder and all.
-    if (window.scrollY < 10) showViewfinder()
+    // Arriving at the top racks the lens into focus, viewfinder and all, once it can be seen.
+    let gone = false
+    if (window.scrollY < 10) void booted.then(() => !gone && showViewfinder())
     // A reload further down must not replay the blow.
     resize()
     previous = progress()
@@ -174,6 +176,7 @@ export function useWar(refs: WarRefs, reducedMotion: boolean, theme: string): vo
     window.addEventListener('resize', resize)
     window.addEventListener('pointermove', track, { passive: true })
     return () => {
+      gone = true
       visibility.disconnect()
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)

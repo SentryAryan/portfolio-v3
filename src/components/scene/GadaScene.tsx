@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
+import * as THREE from 'three'
+import { bootPart, finishBoot, modelsLoaded } from '../../boot'
 import type { LightingPreset } from '../../config/lighting'
 import { useLook } from '../../settings/store'
 import { ErrorBoundary } from '../ErrorBoundary'
@@ -11,8 +13,6 @@ import { GadaRig } from './GadaRig'
 import { LotusRing } from './LotusRing'
 
 const JourneyActor = lazy(() => import('./JourneyActor'))
-/** The journey's models wait this long, so they do not compete with the hero's first paint. */
-const JOURNEY_LOAD_DELAY_MS = 1500
 
 // The canvas covers the whole viewport; 1.5 keeps fill rate within reach of a GTX 1650.
 const START_DPR = 1.5
@@ -38,15 +38,55 @@ function Reflections({ lighting }: { lighting: LightingPreset }) {
   )
 }
 
+const TEXTURE_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'] as const
+
+/**
+ * Compiles every shader and uploads every texture while the loading screen is
+ * still up, so none of it stalls a frame the first time a model is shown.
+ */
+function WarmUp() {
+  const get = useThree((state) => state.get)
+  useEffect(() => {
+    let cancelled = false
+    void modelsLoaded.then(async () => {
+      if (cancelled) return
+      const { gl, scene, camera } = get()
+      try {
+        await gl.compileAsync(scene, camera)
+        scene.traverse((node) => {
+          if (!(node instanceof THREE.Mesh) || !(node.material instanceof THREE.MeshStandardMaterial)) return
+          for (const slot of TEXTURE_SLOTS) {
+            const texture = node.material[slot]
+            if (texture) gl.initTexture(texture)
+          }
+        })
+      } catch (error) {
+        // Only a head start is lost: everything still compiles when first drawn.
+        console.warn('The 3D scene could not be warmed up', error)
+      }
+      finishBoot()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [get])
+  return null
+}
+
+/** Stands in for journey models that would not load. */
+function Missing() {
+  useEffect(() => bootPart('journey'), [])
+  return null
+}
+
 /** The page's single WebGL canvas. */
 export default function GadaScene({ reducedMotion, onContextLost }: GadaSceneProps) {
   const [maxDpr, setMaxDpr] = useState(START_DPR)
   const { theme, lightId, lighting } = useLook()
-  const [journeyWanted, setJourneyWanted] = useState(false)
+  // With reduced motion there is no flight, so nothing to wait for.
   useEffect(() => {
-    const timer = window.setTimeout(() => setJourneyWanted(true), JOURNEY_LOAD_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [])
+    if (reducedMotion) bootPart('journey')
+  }, [reducedMotion])
 
   return (
     <Canvas
@@ -73,9 +113,10 @@ export default function GadaScene({ reducedMotion, onContextLost }: GadaScenePro
         <GadaModel />
         <Aura color={lighting.aura} opacity={theme.auraOpacity} size={theme.auraSize} />
       </GadaRig>
-      {!reducedMotion && journeyWanted && (
+      <WarmUp />
+      {!reducedMotion && (
         // If the models fail to load, the journey simply plays without them.
-        <ErrorBoundary fallback={null}>
+        <ErrorBoundary fallback={<Missing />}>
           <Suspense fallback={null}>
             <JourneyActor />
           </Suspense>

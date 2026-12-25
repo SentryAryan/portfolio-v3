@@ -21,7 +21,7 @@ const CHANNELS: Channel[] = [
 
 const YEAR = new Date().getFullYear()
 
-const CARD = 'glass flex w-full items-center gap-4 p-5 text-left'
+const CARD = 'glass flex w-full min-w-0 items-center gap-4 p-5 text-left'
 
 function CardBody({ label, value, icon: Icon }: Pick<Channel, 'label' | 'value' | 'icon'>) {
   return (

@@ -41,6 +41,8 @@ export const STORM_COPY = {
   problem: 'Drowning in ',
   problemAccent: 'AI slop bugs?',
   answer: 'Built for Scale.',
+  /** The end of the answer that takes the accent colours. */
+  answerAccent: 'Scale.',
   sub: 'From AI-built demo to lakhs of users.',
   header: 'ERRORS · ALERTS · USER COMPLAINTS',
 } as const

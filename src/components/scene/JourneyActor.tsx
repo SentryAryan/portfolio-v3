@@ -3,8 +3,9 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { DRACO_DECODER_PATH, HANUMAN_MODEL_URL, PARVAT_MODEL_URL } from '../../data/site'
+import { bootPart } from '../../boot'
 import { journeyStore } from '../../journey/store'
-import { journeyPose } from '../../journey/timeline'
+import { journeyPose, STEP } from '../../journey/timeline'
 import { useLook } from '../../settings/store'
 import type { Point } from '../../storm/timeline'
 import { Aura } from './Aura'
@@ -14,6 +15,7 @@ import { GadaModel } from './GadaModel'
 const HANDLE = new THREE.Vector3(0, -1.7, 0)
 /** Sizes relative to Hanuman Ji's model units. */
 const GADA_SIZE = 0.21
+const GADA_RIDING = 0.34
 const MOUNTAIN_SIZE = 1.02
 /** From the mountain's origin down to its torn root, in mountain units. */
 const ROOT_DEPTH = 0.39
@@ -45,6 +47,8 @@ export default function JourneyActor() {
       material.needsUpdate = true
     })
   }, [hanuman.scene, maxAnisotropy])
+
+  useEffect(() => bootPart('journey'), [])
 
   // The clip is not played: scroll picks the moment in it.
   const mixer = useRef<THREE.AnimationMixer | null>(null)
@@ -97,12 +101,13 @@ export default function JourneyActor() {
     marks.grip?.getWorldPosition(grip)
     marks.palm?.getWorldPosition(palm)
 
-    // The Gada comes in from where the two collided and settles into his fist.
+    // The Gada tumbles in along the line of light and settles into his fist.
     const caught = pose.caught
-    gada.current.rotation.set(0, 0, THREE.MathUtils.lerp(-0.7, 0.5 + pose.lean, caught) + (1 - caught) * Math.PI * 2)
-    gada.current.scale.setScalar(THREE.MathUtils.lerp(unit * 0.75, unit * GADA_SIZE, caught))
+    const tumble = (state.u / STEP.catch[1] - 1) * Math.PI * 4
+    gada.current.rotation.set(0, 0, THREE.MathUtils.lerp(-0.7, 0.5 + pose.lean, caught) - (caught < 1 ? tumble * (1 - caught) : 0))
+    gada.current.scale.setScalar(THREE.MathUtils.lerp(unit * GADA_RIDING, unit * GADA_SIZE, caught))
     handle.copy(HANDLE).multiplyScalar(unit * GADA_SIZE).applyEuler(gada.current.rotation)
-    place(from, { x: state.stage.width * 0.5, y: state.stage.height * 0.5 })
+    place(from, pose.gada)
     gada.current.position.copy(grip).sub(handle)
     gada.current.position.lerpVectors(from, gada.current.position, caught)
 

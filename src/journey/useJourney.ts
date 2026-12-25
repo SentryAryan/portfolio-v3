@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from 'react'
 import { readPalette, type Palette } from '../storm/pane'
 import { journeyStore } from './store'
-import { journeyPose, lineY, onStage, sectionUnits, type JourneyPose } from './timeline'
+import { journeyPose, lineY, onStage, sectionUnits, type JourneyPose, type Reveal } from './timeline'
 
 const MAX_DPR = 1.25
 
@@ -24,8 +24,8 @@ function strokeLine(context: CanvasRenderingContext2D, pan: number, from: number
 /** The flight path: faint ahead, lit behind him, with sparks where he is. */
 function drawPath(context: CanvasRenderingContext2D, pose: JourneyPose, width: number, height: number, time: number, palette: Palette) {
   context.clearRect(0, 0, width, height)
-  const { pan, hero } = pose
-  const here = Math.max(0, hero.x + pan * width)
+  const { pan } = pose
+  const here = Math.max(0, pose.head)
   context.save()
   context.globalCompositeOperation = 'lighter'
   context.lineCap = 'round'
@@ -41,6 +41,18 @@ function drawPath(context: CanvasRenderingContext2D, pose: JourneyPose, width: n
     context.globalAlpha = alpha
     context.lineWidth = lineWidth
     strokeLine(context, pan, 0, here, width, height, 0)
+  }
+
+  // The bright point the light is being drawn from.
+  if (here > 0) {
+    const [x, y] = [here - pan * width, lineY(here, width, height)]
+    const glow = context.createRadialGradient(x, y, 0, x, y, 26)
+    glow.addColorStop(0, palette.parchment)
+    glow.addColorStop(0.25, palette.ember)
+    glow.addColorStop(1, 'transparent')
+    context.globalAlpha = 0.9
+    context.fillStyle = glow
+    context.fillRect(x - 26, y - 26, 52, 52)
   }
 
   context.fillStyle = palette.ember
@@ -61,9 +73,19 @@ function drawPath(context: CanvasRenderingContext2D, pose: JourneyPose, width: n
   context.restore()
 }
 
-/** Pans the two panels and sweeps each card from before to after. */
+/** Brings a panel's pieces in; each reads its own custom property. */
+function revealPanel(panel: HTMLElement, reveal: Reveal) {
+  for (const [name, value] of Object.entries(reveal)) {
+    panel.style.setProperty(`--${name}`, value.toFixed(3))
+    // Masks clip shadows, so they come off again once a piece has arrived.
+    panel.classList.toggle(`in-${name}`, value >= 1)
+  }
+}
+
+/** Pans the two panels, brings their pieces in and sweeps each card from before to after. */
 function placePanels(track: HTMLElement, cards: HTMLElement[], pose: JourneyPose, width: number) {
   track.style.transform = `translate3d(${-pose.pan * width}px, 0, 0)`
+  pose.reveals.forEach((reveal, i) => revealPanel(track.children[i] as HTMLElement, reveal))
   cards.forEach((card, i) => {
     card.style.setProperty('--wipe', String(pose.wipes[i]))
     const after = pose.wipes[i] > 0.5
