@@ -40,6 +40,7 @@ npm run build    # type-check and build
 | Gada pose for the other sections | `src/scroll/choreography.ts` |
 | Navbar and snapshot (also opens work cards) | `src/components/Header.tsx`, `src/components/nav/` |
 | Sounds, all synthesised | `src/audio/` |
+| Analytics: section reach, time and drop-off (PostHog; see `.env.example`) | `src/analytics/` |
 | Editable content | `src/data/`, `src/storm/content.ts`, `src/war/content.ts` |
 
 ## Rules that must hold

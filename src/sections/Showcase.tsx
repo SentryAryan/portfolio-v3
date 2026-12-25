@@ -40,7 +40,7 @@ export function Showcase() {
               const copy = position >= SHOWCASE.length
               return (
                 <li key={position} aria-hidden={copy || undefined}>
-                  <button type="button" aria-haspopup="dialog" tabIndex={copy ? -1 : undefined} onClick={() => open(index)}>
+                  <button type="button" aria-haspopup="dialog" data-track={`Open ${work.name}`} tabIndex={copy ? -1 : undefined} onClick={() => open(index)}>
                     <img src={work.image} alt="" width={880} height={550} loading="lazy" decoding="async" draggable={false} />
                     <span className="showcase-kind">
                       {work.kind} · {work.name}
