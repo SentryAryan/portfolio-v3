@@ -4,6 +4,7 @@
  * the page: without a token it does nothing.
  */
 import type { PostHog } from 'posthog-js'
+import { isOwnVisit } from './own'
 
 type Properties = Record<string, string | number | boolean>
 
@@ -32,6 +33,7 @@ export async function initAnalytics(): Promise<void> {
     }
     return
   }
+  const own = isOwnVisit(window.location.search)
   try {
     const { default: posthog } = await import('posthog-js')
     posthog.init(token, {
@@ -40,7 +42,12 @@ export async function initAnalytics(): Promise<void> {
       capture_performance: { web_vitals: true },
       capture_exceptions: true,
       // Set before the first pageview goes out, so that one carries it too.
-      loaded: (ready) => ready.register({ site: SITE }),
+      // Registered values persist in the browser, so an unmarked one has to drop the mark.
+      loaded: (ready) => {
+        ready.register({ site: SITE })
+        if (own) ready.register({ internal: true })
+        else ready.unregister('internal')
+      },
     })
     client = posthog
     for (const [event, properties] of queue ?? []) posthog.capture(event, properties)

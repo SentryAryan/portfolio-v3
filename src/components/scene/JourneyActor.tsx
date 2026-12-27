@@ -3,13 +3,14 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { DRACO_DECODER_PATH, HANUMAN_MODEL_URL, PARVAT_MODEL_URL } from '../../data/site'
-import { bootPart } from '../../boot'
+import { bootPart, journeyAfterLift } from '../../boot'
 import { journeyStore } from '../../journey/store'
 import { journeyPose, STEP } from '../../journey/timeline'
 import { useLook } from '../../settings/store'
 import type { Point } from '../../storm/timeline'
 import { Aura } from './Aura'
 import { GadaModel } from './GadaModel'
+import { warmUp } from './warmUp'
 
 /** Where the fist closes on the handle, in Gada units from its centre. */
 const HANDLE = new THREE.Vector3(0, -1.7, 0)
@@ -48,7 +49,12 @@ export default function JourneyActor() {
     })
   }, [hanuman.scene, maxAnisotropy])
 
-  useEffect(() => bootPart('journey'), [])
+  const get = useThree((state) => state.get)
+  useEffect(() => {
+    bootPart('journey')
+    // Arriving after the loading screen, so the warm-up there never saw it.
+    if (journeyAfterLift) void warmUp(get())
+  }, [get])
 
   // The clip is not played: scroll picks the moment in it.
   const mixer = useRef<THREE.AnimationMixer | null>(null)

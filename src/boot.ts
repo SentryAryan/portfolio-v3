@@ -1,6 +1,10 @@
+import { partsToAwait, type Part } from './bootParts'
+
 /**
  * Lifts the loading screen drawn by index.html once the 3D models are in and the
  * page is drawing smoothly, so neither stand-ins nor the work of loading is seen.
+ * Touch screens are the exception: there the flight's models arrive after it lifts.
+ * Their warm-up then runs while the page is in use, a possible brief hitch we accept.
  */
 const MIN_MS = 900
 /** Frames this close together, this many in a row, mean the heavy work is over. */
@@ -17,9 +21,10 @@ export const booted = new Promise<void>((resolve) => {
   lift = resolve
 })
 
-type Part = 'gada' | 'journey'
+/** A touch screen: the flight's models are fetched after the screen lifts, not behind it. */
+export const journeyAfterLift = window.matchMedia('(pointer: coarse)').matches
 
-const waiting = new Set<Part>(['gada', 'journey'])
+const waiting = new Set<Part>(partsToAwait(journeyAfterLift))
 let arrive: () => void = () => {}
 /** Resolves once every model the first screens need has mounted. */
 export const modelsLoaded = new Promise<void>((resolve) => {
