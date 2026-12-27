@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
-import * as THREE from 'three'
-import { bootPart, finishBoot, modelsLoaded } from '../../boot'
+import { booted, bootPart, finishBoot, journeyAfterLift, modelsLoaded } from '../../boot'
 import type { LightingPreset } from '../../config/lighting'
 import { useLook } from '../../settings/store'
 import { ErrorBoundary } from '../ErrorBoundary'
@@ -11,6 +10,7 @@ import { Embers } from './Embers'
 import { GadaModel } from './GadaModel'
 import { GadaRig } from './GadaRig'
 import { LotusRing } from './LotusRing'
+import { warmUp } from './warmUp'
 
 const JourneyActor = lazy(() => import('./JourneyActor'))
 
@@ -38,32 +38,14 @@ function Reflections({ lighting }: { lighting: LightingPreset }) {
   )
 }
 
-const TEXTURE_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'] as const
-
-/**
- * Compiles every shader and uploads every texture while the loading screen is
- * still up, so none of it stalls a frame the first time a model is shown.
- */
+/** Warms up what is mounted while the loading screen is still up, then lets it lift. */
 function WarmUp() {
   const get = useThree((state) => state.get)
   useEffect(() => {
     let cancelled = false
     void modelsLoaded.then(async () => {
       if (cancelled) return
-      const { gl, scene, camera } = get()
-      try {
-        await gl.compileAsync(scene, camera)
-        scene.traverse((node) => {
-          if (!(node instanceof THREE.Mesh) || !(node.material instanceof THREE.MeshStandardMaterial)) return
-          for (const slot of TEXTURE_SLOTS) {
-            const texture = node.material[slot]
-            if (texture) gl.initTexture(texture)
-          }
-        })
-      } catch (error) {
-        // Only a head start is lost: everything still compiles when first drawn.
-        console.warn('The 3D scene could not be warmed up', error)
-      }
+      await warmUp(get())
       finishBoot()
     })
     return () => {
@@ -83,6 +65,8 @@ function Missing() {
 export default function GadaScene({ reducedMotion, onContextLost }: GadaSceneProps) {
   const [maxDpr, setMaxDpr] = useState(START_DPR)
   const { theme, lightId, lighting } = useLook()
+  const [journeyWanted, setJourneyWanted] = useState(!journeyAfterLift)
+  useEffect(() => void booted.then(() => setJourneyWanted(true)), [])
   // With reduced motion there is no flight, so nothing to wait for.
   useEffect(() => {
     if (reducedMotion) bootPart('journey')
@@ -114,7 +98,7 @@ export default function GadaScene({ reducedMotion, onContextLost }: GadaScenePro
         <Aura color={lighting.aura} opacity={theme.auraOpacity} size={theme.auraSize} />
       </GadaRig>
       <WarmUp />
-      {!reducedMotion && (
+      {!reducedMotion && journeyWanted && (
         // If the models fail to load, the journey simply plays without them.
         <ErrorBoundary fallback={<Missing />}>
           <Suspense fallback={null}>

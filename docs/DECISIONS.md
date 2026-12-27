@@ -15,6 +15,8 @@ holds them and where they give up; `section_action` names presses; `page_ready` 
 screen. Web vitals and errors are captured too. Every event carries `site: portfolio`, because the
 PostHog project also receives other apps. No email address or phone number is sent by these events.
 The token comes from the environment; without it the site runs with analytics off.
+Opening the site once with `?internal=1` marks a browser as the owner's (`?internal=0` unmarks it);
+its events carry `internal: true`, and the dashboard leaves out everyone who ever sent one.
 
 ### The shatter, measured against the reference
 The reference was measured in the browser rather than judged from stills. The inbox buzzes at about
@@ -41,6 +43,9 @@ Simple Icons (CC0). Amazon's marks are not in the set, so AWS has a plain cloud.
 The loading screen moves only `transform` and `opacity` on plain elements, so it keeps turning while
 scripts are busy (an animated SVG did not). All models, the flight's included, load behind it; shaders
 and textures are warmed up there, and it lifts after a few smooth frames.
+On touch screens only the Gada is waited for: the flight's models are most of the download and are out
+of sight until the visitor scrolls, so they are fetched once the screen has lifted. A visitor who
+scrolls to the flight before they arrive sees it without them for a moment.
 
 ### Sound starts off, with a marker
 Browsers will not autoplay, so every visit starts with sound off and the choice is not saved: a
