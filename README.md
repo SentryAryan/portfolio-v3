@@ -1,6 +1,8 @@
 # portfolio-v3
 A portfolio build to test the capability of a certain model in a certain harness.
 
+Live at <https://aryansrivastava.tech>.
+
 Aryan Srivastava's 3D portfolio: one WebGL canvas with a Gada, choreographed by scroll.
 Vite, React, TypeScript, Tailwind CSS, React Three Fiber, GSAP ScrollTrigger and Lenis.
 
