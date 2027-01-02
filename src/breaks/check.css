@@ -1,0 +1,253 @@
+/* "What would break first?", laid out as in the source portfolio. */
+.check {
+  --line: #c9a24a;
+  --rule: rgb(201 162 74 / 0.3);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-x: clip;
+  padding-block: clamp(96px, 13vw, 200px) 0;
+}
+
+.check-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+  width: 100%;
+  max-width: 1720px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4.6vw, 72px);
+}
+
+.check h2 {
+  font-size: clamp(2.375rem, 3.4vw + 1rem, 4.5rem);
+  line-height: 1;
+}
+
+.check-lead {
+  max-width: 30em;
+  margin-top: 1em;
+  font-size: clamp(1.1875rem, 0.35vw + 1.08rem, 1.4375rem);
+  line-height: 1.42;
+}
+
+.check-list {
+  margin-top: clamp(20px, 2.6vw, 40px);
+}
+
+.check-list li {
+  border-top: 1.25px solid var(--rule);
+}
+
+.check-list li:last-child {
+  border-bottom: 1.25px solid var(--rule);
+}
+
+.check-list label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 60px;
+  padding-block: 10px;
+  font-size: clamp(1.0625rem, 0.35vw + 1rem, 1.375rem);
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 160ms;
+}
+
+.check-list li.hot label {
+  background: #1a120c;
+  box-shadow:
+    -14px 0 #1a120c,
+    14px 0 #1a120c;
+}
+
+.check-list input {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.check-box {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 32px;
+  overflow: hidden;
+  border: 2px dashed var(--line);
+}
+
+.check-box::after {
+  position: absolute;
+  inset: 0;
+  background: var(--color-saffron);
+  content: '';
+  translate: 0 -101%;
+  transition: translate 380ms var(--ease);
+}
+
+.check-list label:hover .check-box {
+  background: #5a4632;
+}
+
+.check-list input:checked + .check-box {
+  border-style: solid;
+}
+
+.check-list input:checked + .check-box::after {
+  translate: 0 0;
+}
+
+.check-list input:focus-visible + .check-box {
+  outline: 3px solid var(--line);
+  outline-offset: 3px;
+}
+
+.check-view {
+  position: sticky;
+  top: 76px;
+}
+
+.check svg {
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - 304px);
+  overflow: visible;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+.check svg :is(path, rect, circle) {
+  vector-effect: non-scaling-stroke;
+}
+
+.check svg .white {
+  fill: #e9ddc8;
+}
+
+.check svg .lit {
+  fill: #1a120c;
+}
+
+.check svg .saffron {
+  fill: var(--color-saffron);
+}
+
+.check svg .stone {
+  fill: #5a4632;
+}
+
+.check .app :is(path, rect, circle) {
+  stroke-width: 1.25px;
+}
+
+.check .app .bold {
+  stroke-width: 4;
+}
+
+.check .app {
+  transform-origin: 320px 444px;
+  transform: translateY(var(--sink, 9px)) rotate(var(--lean, -3deg));
+  transition: transform 900ms cubic-bezier(0.34, 1.5, 0.5, 1);
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+.check .sway {
+  transform-origin: 320px 444px;
+}
+
+.check .hole {
+  stroke: #8c7a5b;
+  stroke-width: 1.25px;
+  stroke-dasharray: 5 6;
+}
+
+.check .post {
+  fill: var(--color-saffron);
+  opacity: 0;
+  transform: translateY(-240px);
+  transition:
+    transform 620ms var(--ease),
+    opacity 80ms;
+}
+
+.check .in .post {
+  opacity: 1;
+  transform: none;
+}
+
+.check .hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+/* Pointed at: the pile's tip shows below the slab, ready to be driven. */
+.check .hot .hole {
+  fill: #5a4632;
+  stroke: var(--line);
+}
+
+.check .hot:not(.in) .post {
+  opacity: 1;
+  transform: translateY(-150px);
+}
+
+.check .hot.in .post {
+  fill: var(--color-ember);
+}
+
+.check-hint {
+  min-height: 2.8em;
+  margin-top: 14px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.check-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  margin-top: 6px;
+}
+
+.check-verdict p {
+  flex: 1 1 15em;
+  min-height: 3em;
+}
+
+.check-verdict strong {
+  display: block;
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check .post,
+  .check .app,
+  .check-box::after {
+    transition: none;
+  }
+}
+
+@media (max-width: 60rem) {
+  .check-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .check-view {
+    position: static;
+  }
+
+  .check svg {
+    max-height: 60svh;
+  }
+}

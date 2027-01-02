@@ -1,6 +1,6 @@
 /** Camera + Gada choreography as pure data and math (no DOM, no three.js). */
 
-export type SectionId = 'hero' | 'showcase' | 'storm' | 'about' | 'projects' | 'stack' | 'contact'
+export type SectionId = 'hero' | 'showcase' | 'storm' | 'breaks' | 'about' | 'experience' | 'projects' | 'stack' | 'process' | 'faq' | 'contact'
 
 export interface Pose {
   /** Horizontal framing offset as a fraction of viewport width (+ = right). Ignored on portrait screens. */
@@ -65,10 +65,27 @@ export const KEYFRAMES: readonly Keyframe[] = [
     edge: 'end',
     pose: { screenX: 0.37, azimuth: 0, height: 0.2, distance: 15, tiltX: 0, tiltZ: 0.18, presence: 0.2, warmth: 0.7 },
   },
+  // And again while the rooms are being tried.
+  {
+    section: 'breaks',
+    edge: 'top',
+    pose: { screenX: 0.75, azimuth: -0.2, height: -0.2, distance: 13, tiltX: 0, tiltZ: -0.2, presence: 0, warmth: 0.45 },
+  },
   {
     section: 'about',
     edge: 'top',
     pose: { screenX: -0.28, azimuth: -0.6, height: -0.8, distance: 10, tiltX: 0.22, tiltZ: -0.72, presence: 0.22, warmth: 0.3 },
+  },
+  // Out of the way of the statement and the layers, which span the width.
+  {
+    section: 'experience',
+    edge: 'top',
+    pose: { screenX: 0.75, azimuth: -0.2, height: 0.6, distance: 13, tiltX: 0, tiltZ: -0.2, presence: 0, warmth: 0.4 },
+  },
+  {
+    section: 'experience',
+    edge: 'end',
+    pose: { screenX: 0.75, azimuth: 0.1, height: 1.2, distance: 13, tiltX: 0, tiltZ: 0.1, presence: 0, warmth: 0.5 },
   },
   {
     section: 'projects',
@@ -84,6 +101,17 @@ export const KEYFRAMES: readonly Keyframe[] = [
     section: 'stack',
     edge: 'top',
     pose: { screenX: -0.3, azimuth: TURN, height: 1.8, distance: 12.5, tiltX: -0.1, tiltZ: 0.5, presence: 0.25, warmth: 0.05 },
+  },
+  // Clear of the cards, which fill the width.
+  {
+    section: 'process',
+    edge: 'top',
+    pose: { screenX: 0.75, azimuth: TURN, height: 0.8, distance: 13, tiltX: 0, tiltZ: 0.3, presence: 0, warmth: 0.15 },
+  },
+  {
+    section: 'faq',
+    edge: 'end',
+    pose: { screenX: 0.75, azimuth: TURN, height: -0.6, distance: 13, tiltX: 0, tiltZ: 0.1, presence: 0, warmth: 0.85 },
   },
   {
     section: 'contact',

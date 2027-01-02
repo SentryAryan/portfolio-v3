@@ -33,6 +33,12 @@ npm run build    # type-check and build
 | Journey: before and after panels, Hanuman Ji's flight | `src/sections/Journey.tsx`, `src/journey/`, `src/components/scene/JourneyActor.tsx` |
 | Work gallery (endless drifting row) | `src/sections/Showcase.tsx`, `src/showcase/`, `src/data/showcase.ts` |
 | Selected work (filterable cards, same dialog) | `src/sections/Projects.tsx`, `src/data/projects.ts` |
+| Project pages at `/work/<id>` (rewrite in `vercel.json`) | `src/work/`, `src/data/work.ts` |
+| What breaks (the tower) and demo to launch: drawings on 2D canvas, redraws shared by `schedule.ts` | `src/sections/TryBreak.tsx`, `Process.tsx`, `src/breaks/` |
+| "What would break first?" and the "Show me your app." ask | `src/sections/SelfCheck.tsx`, `ShowApp.tsx`, `src/breaks/checks.ts` |
+| Experience layers | `src/sections/Experience.tsx`, `src/data/experience.ts` |
+| Message a button carries to Contact | `src/data/draft.ts`, `src/sections/DraftNote.tsx` |
+| Process, offers and FAQ | `src/sections/Process.tsx`, `Offers.tsx`, `Faq.tsx`, `src/data/services.ts` |
 | Hanuman's flight poses and the mountain (Blender scripts) | `blender/pose_hanuman.py`, `blender/build_parvat.py` |
 | Shatter section: glass inbox, Gada strike, manuscript card | `src/sections/Storm.tsx`, `src/storm/` |
 | Webs with राम and ॐ | `src/web/` |

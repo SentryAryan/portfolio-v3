@@ -1,42 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
+import { draftStore, projectDraft } from '../data/draft'
 import { LINKS, PROFILE } from '../data/site'
 import { AudioToggle } from './AudioToggle'
 import { useActiveSection } from './nav/useActiveSection'
 
 const NAV = [
   { id: 'hero', label: 'Home' },
+  { id: 'breaks', label: 'What breaks' },
   { id: 'about', label: 'About' },
   { id: 'projects', label: 'Work' },
   { id: 'stack', label: 'Stack' },
+  { id: 'offers', label: 'Offers' },
   { id: 'contact', label: 'Contact' },
 ]
 const NAV_IDS = NAV.map((item) => item.id)
 
-const MORE = [
-  { href: LINKS.github, label: 'GitHub' },
-  { href: LINKS.linkedin, label: 'LinkedIn' },
-  { href: LINKS.portfolio, label: 'Earlier portfolio' },
-].filter((link) => link.href)
-
 export function Header() {
   const active = useActiveSection(NAV_IDS)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [moreOpen, setMoreOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    if (!menuOpen && !moreOpen) return
+    if (!menuOpen) return
     const close = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       // Focus would fall to the page when the menu holding it is hidden.
-      if (menuOpen) toggle.current?.focus()
-      else (document.activeElement as HTMLElement | null)?.blur()
+      toggle.current?.focus()
       setMenuOpen(false)
-      setMoreOpen(false)
     }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
-  }, [menuOpen, moreOpen])
+  }, [menuOpen])
 
   return (
     <header className="site-header">
@@ -58,29 +52,14 @@ export function Header() {
             {item.label}
           </a>
         ))}
-        <div className={moreOpen ? 'nav-more is-open' : 'nav-more'} onMouseLeave={() => setMoreOpen(false)}>
-          <button
-            type="button"
-            className="nav-link nav-more-button"
-            aria-expanded={moreOpen}
-            aria-controls="nav-more-links"
-            onClick={() => setMoreOpen((open) => !open)}
-          >
-            More
-          </button>
-          <div id="nav-more-links" className="nav-dropdown">
-            {MORE.map((link) => (
-              <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="nav-link">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </div>
+        <a href={LINKS.otherTaste} data-track="Switch portfolio" className="nav-link nav-taste">
+          Switch taste
+        </a>
       </nav>
 
       <div className="flex items-center gap-3">
         <AudioToggle />
-        <a href="#contact" data-snapshot className="btn-primary nav-cta">
+        <a href="#contact" onClick={() => draftStore.set(projectDraft)} data-snapshot data-track="Start a Project" className="btn-primary nav-cta">
           Start a Project
         </a>
         <button

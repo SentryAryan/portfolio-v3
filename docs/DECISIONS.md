@@ -4,6 +4,44 @@ Newest first. Each entry says what was decided and why.
 
 ## V4
 
+### Every project has its own roof and colour
+The Work cards and the scrolling row show each project as a house: a roof that hints at what it does
+over its screen, framed in the colour of its own interface (`src/showcase/themes.ts`). Under the
+screen is a basement showing what holds it up (`Basement.tsx`). The house is shaped as in the second
+design, stands by itself with side walls seen from the middle of the street, and only the words below
+it sit on a card. Roof and basement move only while the card is pointed at or focused, and stay still
+for reduced motion. The row's cards are sized by screen height so that they fit on one screen.
+
+### Ideas brought over from a second design
+Process, offers, FAQ, a page per project and "Try to break it" come from another version of this
+portfolio, redrawn in this site's colours. The tower ("What breaks after the demo": four rooms, then
+a hall that fills as users rise) and the four-drawing street ("From demo to launch") are laid out as
+they are there, not condensed, even though the page grows longer. Project pages are picked by address
+in `main.tsx`, with no router, and load no 3D. "What would break first?" (the self-check list) and the
+"Show me your app." ask before Contact are part of the page. These sections paint no background of
+their own, so the page's glow, web and Gada carry on behind them.
+
+The drawings are drawn by the processor, take turns within a frame budget and mostly hold still while
+the page scrolls: repainting them at full rate made the tower stutter on integrated graphics.
+
+Every house in the two project rows has a roof that moves when pointed at, and in Work the words
+under a house open the project too.
+
+Experience and education are drawn as layers of ground after About. Profile links live in Contact,
+not the navbar, which instead has "Switch taste", leading to the second design at `/another-taste/`, which leads
+back the same way; those pages are a built copy and are not committed until they are meant to go live.
+
+### Getting in quickly
+The loading screen waits only for the Gada; the flight's models arrive after it lifts, on every
+device. It is left out on project pages and on a return visit in the same tab. Nothing outside
+`components/scene` may import the 3D engine, or all of it lands in the first download; ask for a
+frame through `scene/redraw.ts`.
+
+### Starting a conversation
+The offer, check-list and launch-audit buttons lead to Contact with the message ready (`data/draft.ts`),
+not straight to a mail app, which many desktops do not have set up. Experience opens with "A demo only
+has to work once."
+
 ### Studio is for visitors
 The Studio button shows on the public site, not only in development. The default sound mood is Warm
 Tanpura Pulse. Only what a visitor picks is saved, so a later change of default still reaches them.
@@ -167,3 +205,14 @@ Temple Brass with Forge Rim as the default.
 
 ## V1
 One fixed WebGL canvas with a scroll-choreographed Gada; obsidian dominant.
+
+## Every button leads to Contact
+
+No button opens a mail app by itself: a website cannot tell whether one is set up. Each leads to
+Contact, carrying a message that fits it ("Get in Touch" carries none), and the Email card there opens
+it filled in.
+
+## A free plot in the work grid
+
+The work grid ends on an empty plot, "Your app", which leads to Contact with a message ready. It is in
+the grid only, not in the drifting gallery. Every project card now has its own page.

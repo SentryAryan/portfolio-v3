@@ -28,6 +28,13 @@ export const START: Marquee = { x: 0, speed: DRIFT, idle: RESUME_AFTER }
 export const wrap = (x: number, loop: number): number => (loop > 0 ? ((x % loop) + loop) % loop : 0)
 
 /**
+ * Where a house stands across the screen, -1 at the left edge to 1 at the right:
+ * how much of its side wall is seen from the middle.
+ */
+export const depth = (centre: number, screen: number): number =>
+  screen > 0 ? Math.max(-1, Math.min(1, (centre * 2) / screen - 1)) : 0
+
+/**
  * One frame. `held` is a hand on the row; `paused` is anything else that wants it
  * still, such as keyboard focus or an open card.
  */

@@ -1,0 +1,1 @@
+import{t}from"./stage.BH2WFApA.js";import{t as e}from"./crowd.BKsZEuE-.js";var n=document.querySelector(`canvas[data-crowd]`);t(n,e(()=>1e6,{rooms:[6,4,7,2,5,3],cols:3,narrow:3}));

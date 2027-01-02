@@ -4,7 +4,9 @@ import { ArrowRight, Maximize2 } from 'lucide-react'
 import { snapshot } from '../components/nav/aperture'
 import { SHOWCASE } from '../data/showcase'
 import { useReducedMotion } from '../hooks/useReducedMotion'
+import { Figures } from '../showcase/Figures'
 import { ProjectDialog } from '../showcase/ProjectDialog'
+import { ThemedScreen } from '../showcase/ThemedScreen'
 import { useGallery } from '../showcase/useGallery'
 import '../showcase/showcase.css'
 
@@ -26,6 +28,7 @@ export function Showcase() {
       aria-labelledby="showcase-heading"
       className={reducedMotion ? 'showcase showcase-static' : 'showcase'}
     >
+      <Figures />
       <div className="showcase-stage">
         <header>
           <p>[ Selected work ]</p>
@@ -41,12 +44,15 @@ export function Showcase() {
               return (
                 <li key={position} aria-hidden={copy || undefined}>
                   <button type="button" aria-haspopup="dialog" data-track={`Open ${work.name}`} tabIndex={copy ? -1 : undefined} onClick={() => open(index)}>
-                    <img src={work.image} alt="" width={880} height={550} loading="lazy" decoding="async" draggable={false} />
-                    <span className="showcase-kind">
-                      {work.kind} · {work.name}
-                      <Maximize2 size={13} aria-hidden="true" />
+                    <ThemedScreen image={work.image} />
+                    {/* The house stands on the street by itself; only the words sit on a card. */}
+                    <span className="showcase-words">
+                      <span className="showcase-kind">
+                        {work.kind} · {work.name}
+                        <Maximize2 size={13} aria-hidden="true" />
+                      </span>
+                      <span className="showcase-summary">{work.summary}</span>
                     </span>
-                    <span className="showcase-summary">{work.summary}</span>
                   </button>
                 </li>
               )

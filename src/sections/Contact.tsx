@@ -1,8 +1,10 @@
-import { useState } from 'react'
-import { ArrowUpRight, BriefcaseBusiness, Code, Mail, Phone, type LucideIcon } from 'lucide-react'
+import { useState, useSyncExternalStore } from 'react'
+import { ArrowUpRight, BriefcaseBusiness, Code, Handshake, Mail, Phone, type LucideIcon } from 'lucide-react'
 import { SectionHeading } from '../components/SectionHeading'
+import { draftStore, mailHref } from '../data/draft'
 import { maskPhone } from '../data/phone'
 import { LINKS, MODEL_CREDIT, PHONE_VISIBILITY, PROFILE } from '../data/site'
+import { DraftNote } from './DraftNote'
 
 interface Channel {
   label: string
@@ -14,9 +16,8 @@ interface Channel {
 const CHANNELS: Channel[] = [
   { label: 'GitHub', value: 'SentryAryan', href: LINKS.github, icon: Code },
   { label: 'Email', value: LINKS.email, href: `mailto:${LINKS.email}`, icon: Mail },
-  ...(LINKS.linkedin
-    ? [{ label: 'LinkedIn', value: 'View profile', href: LINKS.linkedin, icon: BriefcaseBusiness }]
-    : []),
+  { label: 'LinkedIn', value: 'View profile', href: LINKS.linkedin, icon: BriefcaseBusiness },
+  { label: 'Upwork', value: 'View profile', href: LINKS.upwork, icon: Handshake },
 ]
 
 const YEAR = new Date().getFullYear()
@@ -57,6 +58,8 @@ function PhoneCard() {
 }
 
 export function Contact() {
+  const draft = useSyncExternalStore(draftStore.subscribe, draftStore.get, draftStore.get)
+
   return (
     <section id="contact" aria-labelledby="contact-heading" className="flex min-h-svh flex-col pt-28">
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6">
@@ -65,10 +68,11 @@ export function Contact() {
           <p data-reveal className="mt-6 text-lg text-muted">
             Have a prototype that needs to survive real users? Tell me about it.
           </p>
+          {draft && <DraftNote key={draft.body} draft={draft} />}
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {CHANNELS.map((channel) => (
               <div key={channel.label} data-reveal className="grid min-w-0">
-                <ChannelCard {...channel} />
+                <ChannelCard {...channel} href={channel.label === 'Email' ? mailHref(LINKS.email, draft) : channel.href} />
               </div>
             ))}
             {PHONE_VISIBILITY !== 'hidden' && (

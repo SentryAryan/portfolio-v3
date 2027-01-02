@@ -26,9 +26,7 @@ export function About() {
         <div className="lg:ml-auto lg:max-w-xl">
           <SectionHeading id="about-heading" eyebrow="Philosophy" title="Strength is what holds under weight." />
           <p data-reveal className="mt-6 text-lg leading-relaxed text-muted">
-            A demo only has to work once. A product has to work for everyone, all at once, on a bad network, at the
-            worst moment. I take apps that were built fast, often with AI, and give them the backbone to carry real
-            traffic.
+            I take apps that were built fast, often with AI, and give them the backbone to carry real traffic.
           </p>
           <ul className="mt-10 space-y-4">
             {STRENGTHS.map(({ icon: Icon, title, body }) => (

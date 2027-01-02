@@ -3,7 +3,6 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { DRACO_DECODER_PATH, HANUMAN_MODEL_URL, PARVAT_MODEL_URL } from '../../data/site'
-import { bootPart, journeyAfterLift } from '../../boot'
 import { journeyStore } from '../../journey/store'
 import { journeyPose, STEP } from '../../journey/timeline'
 import { useLook } from '../../settings/store'
@@ -51,9 +50,8 @@ export default function JourneyActor() {
 
   const get = useThree((state) => state.get)
   useEffect(() => {
-    bootPart('journey')
     // Arriving after the loading screen, so the warm-up there never saw it.
-    if (journeyAfterLift) void warmUp(get())
+    void warmUp(get())
   }, [get])
 
   // The clip is not played: scroll picks the moment in it.

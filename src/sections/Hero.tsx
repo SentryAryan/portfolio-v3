@@ -1,5 +1,6 @@
 import { createRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, Volume2 } from 'lucide-react'
+import { draftStore } from '../data/draft'
 import { PROFILE } from '../data/site'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { updateSettings, useSettings } from '../settings/store'
@@ -74,7 +75,7 @@ export function Hero() {
             <a href="#projects" className="btn-primary">
               View Work <ArrowDown size={18} aria-hidden="true" />
             </a>
-            <a href="#contact" className="btn-ghost">
+            <a href="#contact" onClick={() => draftStore.set(null)} className="btn-ghost">
               Get in Touch <ArrowUpRight size={18} aria-hidden="true" />
             </a>
           </div>

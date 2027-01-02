@@ -9,8 +9,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(1rem, 4svh, 2.5rem);
-  padding-block: 5rem 3rem;
+  gap: clamp(0.5rem, 2svh, 2rem);
+  padding-block: 5rem 1rem;
 }
 
 .showcase header {
@@ -61,7 +61,8 @@
 }
 
 .showcase-track li {
-  width: min(36rem, 82vw, 74svh);
+  /* Narrowed to leave room for the roof, basement and words within one screen. */
+  width: min(34rem, 82vw, 34svh);
   flex-shrink: 0;
 }
 
@@ -73,28 +74,28 @@
   cursor: grab;
   text-align: left;
   display: grid;
+  grid-template-rows: auto 1fr;
   gap: 0.6rem;
+}
+
+/* The words have their own card, as tall as the tallest in the row. */
+.showcase-words {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
   border: 1px solid rgb(212 175 55 / 0.22);
-  border-radius: 1.2rem;
+  border-radius: 0.9rem;
   background: rgb(20 14 10 / 0.85);
-  padding: 0.7rem 0.7rem 1rem;
+  padding: 0.7rem 0.8rem 0.9rem;
   transition:
     border-color 0.3s,
-    translate 0.3s,
     box-shadow 0.3s;
 }
 
-.showcase-track li button:hover,
-.showcase-track li button:focus-visible {
+.showcase-track li button:hover .showcase-words,
+.showcase-track li button:focus-visible .showcase-words {
   border-color: var(--color-saffron);
-  translate: 0 -6px;
   box-shadow: 0 0 60px -20px rgb(255 107 0 / 0.7);
-}
-
-.showcase-track img {
-  width: 100%;
-  height: auto;
-  border-radius: 0.7rem;
 }
 
 .showcase-kind {
@@ -123,7 +124,7 @@
   }
 
   .showcase-track li {
-    width: 58svh;
+    width: 44svh;
   }
 }
 
@@ -137,6 +138,28 @@
   cursor: auto;
   touch-action: auto;
   will-change: auto;
+}
+
+/* The Work grid as a street: each house shows the side nearer the middle. */
+.project-street {
+  overflow-x: clip;
+  /* Room for the side walls and the roofs' eaves. */
+  padding-inline: 16px;
+  margin-inline: -16px;
+}
+
+.project-house {
+  --p: 0.7;
+}
+
+@media (min-width: 640px) {
+  .project-house:nth-child(odd) {
+    --p: -1;
+  }
+
+  .project-house:nth-child(even) {
+    --p: 1;
+  }
 }
 
 /* A card opened large. */

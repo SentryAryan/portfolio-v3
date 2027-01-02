@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from 'react'
-import { invalidate } from '@react-three/fiber'
 import { audioEngine } from '../audio/AudioEngine'
 import { booted } from '../boot'
+import { redraw } from '../components/scene/redraw'
 import { showViewfinder } from '../components/nav/aperture'
 import { readPalette } from '../storm/pane'
 import { clamp, smooth, type Point } from '../storm/timeline'
@@ -101,7 +101,7 @@ export function useWar(refs: WarRefs, reducedMotion: boolean, theme: string): vo
     if (reducedMotion) {
       const update = () => {
         warStore.set({ active: window.scrollY < window.innerHeight * 0.6, p: 0 })
-        invalidate()
+        redraw()
       }
       update()
       window.addEventListener('scroll', update, { passive: true })

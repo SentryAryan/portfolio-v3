@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { track as capture } from '../analytics/analytics'
-import { fling, glide, START, wrap, type Marquee } from './marquee'
+import { depth, fling, glide, START, wrap, type Marquee } from './marquee'
 
 /** Sideways travel, in pixels, that turns a press into a drag. */
 const DRAG_START = 6
@@ -33,14 +33,31 @@ export function useGallery(track: RefObject<HTMLUListElement | null>, reducedMot
     let speed = 0
     let dragged = false
     let focused = false
+    let houses: { card: HTMLElement; centre: number; side: string }[] = []
+    let screen = 0
 
     const measure = () => {
       const cards = row.children
       const first = cards[0] as HTMLElement | undefined
       const copy = cards[cards.length / 2] as HTMLElement | undefined
       loop = first && copy ? copy.offsetLeft - first.offsetLeft : 0
+      screen = window.innerWidth
+      // Measured once, so turning the houses costs no layout while the row drifts.
+      houses = Array.from(cards as HTMLCollectionOf<HTMLElement>, (card) => ({
+        card,
+        centre: card.offsetLeft - row.offsetLeft + card.offsetWidth / 2,
+        side: '',
+      }))
     }
-    const place = () => (row.style.transform = `translate3d(${-state.x}px, 0, 0)`)
+    const place = () => {
+      row.style.transform = `translate3d(${-state.x}px, 0, 0)`
+      for (const house of houses) {
+        const side = depth(house.centre - state.x, screen).toFixed(2)
+        if (side === house.side) continue
+        house.side = side
+        house.card.style.setProperty('--p', side)
+      }
+    }
     const shift = (by: number) => {
       state = { x: wrap(state.x + by, loop), speed: 0, idle: 0 }
       place()
@@ -149,6 +166,7 @@ export function useGallery(track: RefObject<HTMLUListElement | null>, reducedMot
       row.removeEventListener('focusin', focusIn)
       row.removeEventListener('focusout', focusOut)
       row.style.transform = ''
+      for (const house of houses) house.card.style.removeProperty('--p')
     }
   }, [track, reducedMotion])
 }

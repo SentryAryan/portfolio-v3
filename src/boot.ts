@@ -1,40 +1,33 @@
-import { partsToAwait, type Part } from './bootParts'
-
 /**
- * Lifts the loading screen drawn by index.html once the 3D models are in and the
- * page is drawing smoothly, so neither stand-ins nor the work of loading is seen.
- * Touch screens are the exception: there the flight's models arrive after it lifts.
- * Their warm-up then runs while the page is in use, a possible brief hitch we accept.
+ * Lifts the loading screen drawn by index.html once the Gada is in and the page is
+ * drawing smoothly. The flight's models are most of the download and out of sight,
+ * so they arrive afterwards; their warm-up may cost a brief hitch we accept.
+ * A return visit in the same tab has no loading screen at all.
  */
-const MIN_MS = 900
+const MIN_MS = 300
 /** Frames this close together, this many in a row, mean the heavy work is over. */
 const SMOOTH_FRAME_MS = 40
 const SMOOTH_FRAMES = 4
-const SETTLE_MS = 1500
+const SETTLE_MS = 1000
 /** Never hold the page hostage to a model that will not load. */
 const MAX_MS = 8000
-const FADE_MS = 500
+const FADE_MS = 300
 
 let lift: () => void = () => {}
-/** Resolves as the loading screen starts to fade. */
+/** Resolves as the loading screen starts to fade, or at once when there is none. */
 export const booted = new Promise<void>((resolve) => {
   lift = resolve
 })
 
-/** A touch screen: the flight's models are fetched after the screen lifts, not behind it. */
-export const journeyAfterLift = window.matchMedia('(pointer: coarse)').matches
-
-const waiting = new Set<Part>(partsToAwait(journeyAfterLift))
 let arrive: () => void = () => {}
-/** Resolves once every model the first screens need has mounted. */
+/** Resolves once the model the first screen needs has mounted. */
 export const modelsLoaded = new Promise<void>((resolve) => {
   arrive = resolve
 })
 
-/** A model is in, or will never be and need not be waited for. */
-export function bootPart(part: Part): void {
-  waiting.delete(part)
-  if (waiting.size === 0) arrive()
+/** The Gada is in. */
+export function gadaLoaded(): void {
+  arrive()
 }
 
 /** Calls `done` after a short run of quick frames, or anyway after a while. */
@@ -68,12 +61,23 @@ export function finishBoot(): void {
     () =>
       whenSmooth(() => {
         const screen = document.getElementById('boot')
+        performance.mark('boot-lifted')
         screen?.classList.add('is-done')
         window.setTimeout(() => screen?.remove(), FADE_MS)
+        // index.html reads this to leave the screen out next time.
+        try {
+          sessionStorage.setItem('booted', '1')
+        } catch {
+          // Private modes may refuse; the screen simply shows again.
+        }
         lift()
       }),
     Math.max(0, MIN_MS - performance.now()),
   )
 }
 
-window.setTimeout(finishBoot, MAX_MS)
+if (document.getElementById('boot')) window.setTimeout(finishBoot, MAX_MS)
+else {
+  requested = true
+  lift()
+}
