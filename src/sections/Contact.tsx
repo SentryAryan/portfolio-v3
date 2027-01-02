@@ -30,7 +30,15 @@ function CardBody({ label, value, icon: Icon }: Pick<Channel, 'label' | 'value' 
       <Icon className="shrink-0 text-saffron" size={22} aria-hidden="true" />
       <span className="min-w-0 flex-1">
         <span className="block text-xs uppercase tracking-wider text-muted">{label}</span>
-        <span className="block truncate text-parchment">{value}</span>
+        <span className="block text-parchment [overflow-wrap:anywhere]">
+          {/* A long address breaks before the @ rather than being cut off. */}
+          {value.split('@')[0]}
+          {value.includes('@') && (
+            <>
+              <wbr />@{value.split('@')[1]}
+            </>
+          )}
+        </span>
       </span>
     </>
   )

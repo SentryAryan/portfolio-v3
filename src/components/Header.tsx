@@ -39,7 +39,7 @@ export function Header() {
         <span className="text-saffron">.</span>
       </a>
 
-      <nav id="main-nav" aria-label="Main" className={menuOpen ? 'nav-pill is-open' : 'nav-pill'}>
+      <nav id="main-nav" aria-label="Main" data-lenis-prevent={menuOpen || undefined} className={menuOpen ? 'nav-pill is-open' : 'nav-pill'}>
         {NAV.map((item) => (
           <a
             key={item.id}
