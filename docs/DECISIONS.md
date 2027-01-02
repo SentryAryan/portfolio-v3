@@ -206,6 +206,11 @@ Temple Brass with Forge Rim as the default.
 ## V1
 One fixed WebGL canvas with a scroll-choreographed Gada; obsidian dominant.
 
+## Project pages are real files
+
+The build writes `work/<id>/index.html` for each project. The live site is served by nginx, which
+does not apply the rewrites in `vercel.json`, so a rewrite alone leaves those addresses missing.
+
 ## Every button leads to Contact
 
 No button opens a mail app by itself: a website cannot tell whether one is set up. Each leads to
