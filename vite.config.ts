@@ -1,8 +1,10 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Connect, type Plugin } from 'vite'
+import { WORK } from './src/data/work.ts'
 
 /** Serves `public/another-taste/…/index.html` for folder addresses, as the host does in production. */
 function otherTastePages(): Plugin {
@@ -21,8 +23,25 @@ function otherTastePages(): Plugin {
   }
 }
 
+/**
+ * Writes a copy of the page at `work/<id>/index.html` for each project, so its address
+ * opens on any static host. The server the site runs on does not read `vercel.json`.
+ */
+function projectPages(): Plugin {
+  return {
+    name: 'project-pages',
+    apply: 'build',
+    writeBundle({ dir = 'dist' }) {
+      for (const { id } of WORK) {
+        mkdirSync(join(dir, 'work', id), { recursive: true })
+        copyFileSync(join(dir, 'index.html'), join(dir, 'work', id, 'index.html'))
+      }
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [otherTastePages(), react(), tailwindcss()],
+  plugins: [otherTastePages(), projectPages(), react(), tailwindcss()],
   // Which optional sounds exist, so the page never asks for one that is not there.
   define: { __AUDIO_FILES__: JSON.stringify(readdirSync(fileURLToPath(new URL('./public/audio', import.meta.url)))) },
 })
