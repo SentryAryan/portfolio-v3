@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react'
+import { draftStore, likeDraft } from '../data/draft'
 import type { Shipped } from '../data/showcase'
-import { LINKS } from '../data/site'
 import { scroller } from '../scroll/scroller'
 
 interface ProjectDialogProps {
@@ -12,9 +13,6 @@ interface ProjectDialogProps {
 }
 
 const two = (value: number): string => String(value).padStart(2, '0')
-
-const enquiry = (work: Shipped): string =>
-  `mailto:${LINKS.email}?subject=${encodeURIComponent(`A project like ${work.name}: ${work.service}`)}`
 
 /** One project, opened large: the screen on the left, the service it stands for on the right. */
 export function ProjectDialog({ projects, index, onChange }: ProjectDialogProps) {
@@ -105,7 +103,16 @@ export function ProjectDialog({ projects, index, onChange }: ProjectDialogProps)
                 </a>
               ))}
             </p>
-            <a className="btn-primary project-cta" href={enquiry(work)}>
+            <a
+              className="btn-primary project-cta"
+              href="#contact"
+              data-track="Build something like this"
+              // Closed first: the page is held still while the dialog is up.
+              onClick={() => {
+                draftStore.set(likeDraft(work.name, work.service))
+                flushSync(() => onChange(null))
+              }}
+            >
               Build something like this
             </a>
           </div>

@@ -1,0 +1,122 @@
+/* From demo to launch: one street, the same building four times. Laid out as in the source portfolio. */
+.launch {
+  --gap: clamp(28px, 4vw, 64px);
+  --gutter: clamp(20px, 4.6vw, 72px);
+  --line: #c9a24a;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-x: clip;
+}
+
+.launch-sheet {
+  width: 100%;
+  max-width: 1720px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.launch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 48px;
+  margin-bottom: clamp(8px, 1.6vw, 28px);
+}
+
+.launch-try {
+  display: none;
+  color: var(--color-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .launch-try {
+    display: inline;
+  }
+}
+
+/* The drawings touch, so the street runs through all four. */
+.stages {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-inline: calc(var(--gap) / -2);
+}
+
+.stages li {
+  position: relative;
+}
+
+.stages canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 12.4 / 15.1;
+}
+
+.stage-words {
+  position: relative;
+  padding: 4px calc(var(--gap) / 2) 0;
+}
+
+.stage-words h3 {
+  width: fit-content;
+  font-size: clamp(1.5rem, 1.6vw + 0.5rem, 2.25rem);
+  background: linear-gradient(var(--color-saffron), var(--color-saffron)) 0 92% / 0 0.14em no-repeat;
+  transition: background-size 420ms var(--ease);
+}
+
+.stages li[data-on] h3 {
+  background-size: 100% 0.14em;
+}
+
+.stage-words p {
+  margin-top: 12px;
+  max-width: 34em;
+  line-height: 1.5;
+}
+
+/* The pavement carries on past both ends of the street: 9.1 of 15.1 metres down. */
+.stages li:is(:first-child, :last-child)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 100vw;
+  height: calc(100cqw / 4 * 9.1 / 12.4 + 1px);
+  border-bottom: 2px solid var(--line);
+  pointer-events: none;
+}
+
+.stages li:first-child::before {
+  right: 100%;
+}
+
+.stages li:last-child::before {
+  left: 100%;
+}
+
+@media (max-width: 60rem) {
+  .stages {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 48px;
+    margin-inline: 0;
+  }
+
+  .stages li::before {
+    display: none;
+  }
+
+  .stages canvas,
+  .stage-words {
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+
+  .stage-words {
+    padding: 8px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-words h3 {
+    transition: none;
+  }
+}

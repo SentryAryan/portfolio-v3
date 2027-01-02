@@ -3,7 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { assetExists } from '../../assets-check'
-import { bootPart } from '../../boot'
+import { gadaLoaded } from '../../boot'
 import type { LightingPreset } from '../../config/lighting'
 import { DRACO_DECODER_PATH, GADA_MODEL_URL } from '../../data/site'
 import { useLook, useSettings } from '../../settings/store'
@@ -21,7 +21,7 @@ void assetExists(GADA_MODEL_URL).then((exists) => exists && useGLTF.preload(GADA
 function useOnScreen(): void {
   useEffect(() => {
     let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => bootPart('gada'))
+      frame = requestAnimationFrame(() => gadaLoaded())
     })
     return () => cancelAnimationFrame(frame)
   }, [])

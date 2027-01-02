@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { booted } from './boot'
 import { useAnalytics } from './analytics/useAnalytics'
 import { useAudio } from './audio/useAudio'
 import { Header } from './components/Header'
@@ -9,6 +10,13 @@ import { Telemetry } from './components/Telemetry'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { useScrollExperience } from './scroll/useScrollExperience'
 import { About } from './sections/About'
+import { Experience } from './sections/Experience'
+import { Faq } from './sections/Faq'
+import { Offers } from './sections/Offers'
+import { Process } from './sections/Process'
+import { SelfCheck } from './sections/SelfCheck'
+import { ShowApp } from './sections/ShowApp'
+import { TryBreak } from './sections/TryBreak'
 import { Contact } from './sections/Contact'
 import { Hero } from './sections/Hero'
 import { Journey } from './sections/Journey'
@@ -28,6 +36,11 @@ export default function App() {
   useAnalytics()
   useSectionLinks(reducedMotion)
 
+  // Coming back from a project page to a section: it only exists once the page is drawn.
+  useEffect(() => {
+    void booted.then(() => document.getElementById(window.location.hash.slice(1))?.scrollIntoView())
+  }, [])
+
   useEffect(() => {
     document.documentElement.dataset.theme = themeId
   }, [themeId])
@@ -45,9 +58,16 @@ export default function App() {
         <Journey />
         <Showcase />
         <Storm />
+        <TryBreak />
         <About />
+        <Experience />
         <Projects />
         <TechStack />
+        <Process />
+        <SelfCheck />
+        <Offers />
+        <Faq />
+        <ShowApp />
         <Contact />
       </main>
       {theme.telemetry && <Telemetry />}

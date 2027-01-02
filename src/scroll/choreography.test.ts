@@ -58,6 +58,12 @@ describe('resolveStops', () => {
 })
 
 describe('KEYFRAMES', () => {
+  test('takes the Gada out of frame for the whole of Experience, whose words span the width', () => {
+    const frames = KEYFRAMES.filter((frame) => frame.section === 'experience')
+
+    expect(frames.map((frame) => [frame.edge, frame.pose.presence, frame.pose.screenX])).toEqual([['top', 0, 0.75], ['end', 0, 0.75]])
+  })
+
   test('alternates the Gada between right and left, section by section', () => {
     const sides = ['hero', 'about', 'projects', 'stack', 'contact'].map((section) =>
       Math.sign(KEYFRAMES.find((frame) => frame.section === section)!.pose.screenX),

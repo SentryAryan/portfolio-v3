@@ -6,7 +6,10 @@ import { SectionHeading } from '../components/SectionHeading'
 import { FILTERS, PROJECTS, filterProjects, type Filter, type Project } from '../data/projects'
 import { LINKS } from '../data/site'
 import { useReducedMotion } from '../hooks/useReducedMotion'
+import { ThemedScreen } from '../showcase/ThemedScreen'
+import { pageFor } from '../work/pages'
 import { ProjectDialog } from '../showcase/ProjectDialog'
+import { Plot } from '../showcase/Plot'
 import '../showcase/showcase.css'
 
 /** The projects that have a screen to open, in the order the dialog steps through them. */
@@ -49,24 +52,16 @@ function ArchitectureDrawer({ project }: { project: Project }) {
 function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
   const number = PROJECTS.indexOf(project) + 1
   const { view } = project
+  const page = pageFor(project)
   const face = (
     <>
-      {view ? (
-        <img src={view.image} alt="" width={880} height={550} loading="lazy" decoding="async" className="aspect-[16/10] w-full rounded-xl object-cover object-top" />
-      ) : (
-        <span aria-hidden="true" className="grid aspect-[16/10] w-full place-items-center rounded-xl border border-gold/20 bg-obsidian font-display text-2xl text-gold/60">
-          In development
-        </span>
-      )}
-      <span className="mt-4 flex items-center justify-between gap-2 font-display text-sm text-gold">
-        {String(number).padStart(2, '0')}
-        {view && <Maximize2 size={14} aria-hidden="true" />}
-      </span>
+      <ThemedScreen image={view?.image} />
     </>
   )
 
   return (
-    <article data-sfx className="glass group flex flex-col p-4">
+    // The house stands by itself; only the words below it sit on a card.
+    <article data-sfx className="project-house group flex flex-col">
       {view ? (
         <button type="button" aria-haspopup="dialog" aria-label={`Open ${project.name}`} onClick={onOpen} className="block w-full cursor-pointer text-left">
           {face}
@@ -74,6 +69,15 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
       ) : (
         face
       )}
+      {/* The words open the project too; its own links and buttons keep their jobs. */}
+      <div
+        className={view ? 'glass mt-3 flex flex-1 cursor-pointer flex-col p-4' : 'glass mt-3 flex flex-1 flex-col p-4'}
+        onClick={view ? (event) => !(event.target as Element).closest('a, button, dl') && onOpen() : undefined}
+      >
+      <span className="flex items-center justify-between gap-2 font-display text-sm text-gold">
+        {String(number).padStart(2, '0')}
+        {view && <Maximize2 size={14} aria-hidden="true" />}
+      </span>
       <h3 className="mt-1 font-display text-xl font-bold text-parchment transition-colors group-hover:text-saffron">{project.name}</h3>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{project.summary}</p>
       <ul className="mt-4 flex flex-wrap gap-2" aria-label={`${project.name} categories`}>
@@ -83,7 +87,13 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
           </li>
         ))}
       </ul>
+      {page && (
+        <a href={`/work/${page.id}`} aria-label={`${project.name} project page`} data-track={`Project page ${project.name}`} className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-saffron hover:text-ember">
+          Project page <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      )}
       <ArchitectureDrawer project={project} />
+      </div>
     </article>
   )
 }
@@ -118,13 +128,14 @@ export function Projects() {
           <p className="sr-only" aria-live="polite">
             {visible.length} projects shown
           </p>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+          <div className="project-street mt-8 grid gap-x-9 gap-y-10 sm:grid-cols-2">
             {visible.map((project) => (
               <ProjectCard key={project.name} project={project} onOpen={() => project.view && open(VIEWS.indexOf(project.view))} />
             ))}
+            <Plot />
           </div>
-          <a data-reveal href={LINKS.portfolio} target="_blank" rel="noreferrer" className="btn-ghost mt-10">
-            More on my current portfolio <ArrowUpRight size={18} aria-hidden="true" />
+          <a data-reveal href={LINKS.otherTaste} data-track="Switch portfolio" className="btn-ghost mt-10">
+            Switch taste: see this portfolio another way <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </div>
       </div>

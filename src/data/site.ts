@@ -27,9 +27,10 @@ export const PHONE_VISIBILITY: PhoneVisibility = 'masked'
 
 export const LINKS = {
   github: 'https://github.com/SentryAryan',
-  portfolio: 'https://portfolio-delta-ruddy-21.vercel.app/projects',
   email: 'aryansri20011967@gmail.com',
   phone: '8707392404',
-  /** Paste your profile URL here; the LinkedIn card is hidden while this is empty. */
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/aryan-srivastava-261974208/',
+  upwork: 'https://www.upwork.com/freelancers/~018209f4ac9e8c8803',
+  /** The same work in another design, served from this site. */
+  otherTaste: '/another-taste/',
 }

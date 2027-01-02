@@ -92,7 +92,8 @@
     @apply cursor-pointer transition-colors hover:border-saffron hover:text-saffron;
   }
 
-  .chip-button[aria-pressed='true'] {
+  .chip-button[aria-pressed='true'],
+  .chip-button[aria-selected='true'] {
     @apply border-saffron bg-saffron text-obsidian;
   }
 }
@@ -237,6 +238,7 @@
 
 .nav-link {
   display: block;
+  white-space: nowrap;
   padding: 0.55rem 1.1rem;
   border-radius: 999px;
   color: var(--color-muted);
@@ -257,40 +259,10 @@
   background: rgb(246 236 221 / 0.12);
 }
 
-.nav-more {
-  position: relative;
-}
-
-.nav-dropdown {
-  position: absolute;
-  top: calc(100% + 0.9rem);
-  right: 0;
-  min-width: 13rem;
-  padding: 0.5rem;
-  border: 1px solid rgb(212 175 55 / 0.25);
-  border-radius: 1.1rem;
-  background: rgb(20 14 10 / 0.94);
-  box-shadow: 0 20px 50px rgb(0 0 0 / 0.7);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-6px);
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
-}
-
-/* Bridges the gap so the pointer can travel from the button to the menu. */
-.nav-dropdown::before {
-  content: '';
-  position: absolute;
-  inset: -0.9rem 0 auto;
-  height: 0.9rem;
-}
-
-.nav-more.is-open .nav-dropdown,
-.nav-more:hover .nav-dropdown,
-.nav-more:focus-within .nav-dropdown {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
+/* The one link that leaves this design for the other. */
+.nav-taste {
+  border: 1px solid rgb(255 107 0 / 0.6);
+  color: var(--color-ember);
 }
 
 .nav-cta {
@@ -334,24 +306,6 @@
   .nav-pill.is-open {
     opacity: 1;
     visibility: visible;
-    transform: none;
-  }
-
-  .nav-more-button {
-    display: none;
-  }
-
-  .nav-dropdown {
-    position: static;
-    min-width: 0;
-    padding: 0.4rem 0 0;
-    border: 0;
-    border-top: 1px solid rgb(212 175 55 / 0.18);
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    opacity: 1;
-    visibility: inherit;
     transform: none;
   }
 }

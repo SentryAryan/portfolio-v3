@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
-import { booted, bootPart, finishBoot, journeyAfterLift, modelsLoaded } from '../../boot'
+import { booted, finishBoot, modelsLoaded } from '../../boot'
 import type { LightingPreset } from '../../config/lighting'
 import { useLook } from '../../settings/store'
 import { ErrorBoundary } from '../ErrorBoundary'
@@ -10,6 +10,7 @@ import { Embers } from './Embers'
 import { GadaModel } from './GadaModel'
 import { GadaRig } from './GadaRig'
 import { LotusRing } from './LotusRing'
+import { onRedraw } from './redraw'
 import { warmUp } from './warmUp'
 
 const JourneyActor = lazy(() => import('./JourneyActor'))
@@ -41,6 +42,8 @@ function Reflections({ lighting }: { lighting: LightingPreset }) {
 /** Warms up what is mounted while the loading screen is still up, then lets it lift. */
 function WarmUp() {
   const get = useThree((state) => state.get)
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => onRedraw(invalidate), [invalidate])
   useEffect(() => {
     let cancelled = false
     void modelsLoaded.then(async () => {
@@ -55,23 +58,13 @@ function WarmUp() {
   return null
 }
 
-/** Stands in for journey models that would not load. */
-function Missing() {
-  useEffect(() => bootPart('journey'), [])
-  return null
-}
-
 /** The page's single WebGL canvas. */
 export default function GadaScene({ reducedMotion, onContextLost }: GadaSceneProps) {
   const [maxDpr, setMaxDpr] = useState(START_DPR)
   const { theme, lightId, lighting } = useLook()
-  const [journeyWanted, setJourneyWanted] = useState(!journeyAfterLift)
+  // The flight is out of sight until the visitor scrolls, so its models are fetched after the screen lifts.
+  const [journeyWanted, setJourneyWanted] = useState(false)
   useEffect(() => void booted.then(() => setJourneyWanted(true)), [])
-  // With reduced motion there is no flight, so nothing to wait for.
-  useEffect(() => {
-    if (reducedMotion) bootPart('journey')
-  }, [reducedMotion])
-
   return (
     <Canvas
       dpr={[1, maxDpr]}
@@ -100,7 +93,7 @@ export default function GadaScene({ reducedMotion, onContextLost }: GadaScenePro
       <WarmUp />
       {!reducedMotion && journeyWanted && (
         // If the models fail to load, the journey simply plays without them.
-        <ErrorBoundary fallback={<Missing />}>
+        <ErrorBoundary fallback={null}>
           <Suspense fallback={null}>
             <JourneyActor />
           </Suspense>

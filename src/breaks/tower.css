@@ -1,0 +1,476 @@
+/*
+ * The tower under the app, laid out as in the source portfolio: saffron is the
+ * concrete the section cuts through, gold the line that cuts it.
+ */
+.tower {
+  --paper: var(--color-obsidian);
+  --line: #c9a24a;
+  --cut: 2px;
+  --gap: clamp(28px, 4vw, 64px);
+  --gutter: clamp(20px, 4.6vw, 72px);
+  --tower: min(62vw, 1180px);
+  --wall: clamp(14px, 1.9vw, 30px);
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding-top: 4rem;
+  /* No ground of its own: the page's glow, web and Gada carry on behind the drawing. */
+}
+
+.tower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--tower) max(0px, calc(var(--gutter) * 0.9 - 8px));
+  column-gap: var(--gap);
+  padding-left: max(var(--gutter), calc((100vw - 1720px) / 2 + var(--gutter)));
+}
+
+.tower-earth {
+  position: absolute;
+  inset: 4rem 0 0;
+  z-index: -1;
+  /* The soil gives way to the page at the bottom rather than stopping at an edge. */
+  mask-image: linear-gradient(#000 calc(100% - 16rem), transparent);
+  background: var(--turf) 0 3px / 900px 18px repeat-x;
+}
+
+.tower-earth::before,
+.tower-earth::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tower-earth::before {
+  top: 24px;
+  background-image: var(--soil);
+  mask-image: linear-gradient(#000, #000 30%, transparent 52%);
+}
+
+.tower-earth::after {
+  background-image: var(--gravel), var(--rock);
+  background-size:
+    690px 560px,
+    820px 640px;
+  mask-image: linear-gradient(transparent 34%, #000 58%, #000 88%, transparent);
+}
+
+.shaft {
+  position: relative;
+  padding: 0 var(--wall) var(--wall);
+  border-inline: var(--cut) solid var(--line);
+  background: var(--color-saffron);
+}
+
+.shaft canvas {
+  display: block;
+  width: 100%;
+  border: var(--cut) solid var(--color-obsidian);
+  background: #1a120c;
+}
+
+.shaft .room-payments,
+.shaft .room-secrets {
+  aspect-ratio: 32 / 14;
+}
+
+.shaft .room-data {
+  aspect-ratio: 32 / 15;
+}
+
+.shaft .room-crowd {
+  aspect-ratio: 26 / 18;
+  background: var(--color-saffron);
+}
+
+.level-first {
+  position: relative;
+}
+
+.level-first .shaft canvas {
+  aspect-ratio: 32 / 24;
+  border: 0;
+  background: none;
+}
+
+/* The title is printed on the slab, either side of the stairs. */
+.level-first > .room-text {
+  grid-area: 1 / 1;
+  justify-content: flex-end;
+}
+
+.level-first > .shaft {
+  grid-area: 1 / 2;
+}
+
+.level-first > .tower-intro {
+  z-index: 2;
+  display: flex;
+  grid-area: 1 / 2;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: calc(var(--tower) * 0.05) var(--wall) 0;
+  color: var(--color-obsidian);
+  pointer-events: none;
+}
+
+.tower-intro h2 {
+  width: calc(var(--tower) * 0.31);
+  font-size: calc(var(--tower) * 0.05);
+  line-height: 1.02;
+}
+
+.tower-intro p {
+  width: calc(var(--tower) * 0.235);
+  font-size: clamp(0.875rem, calc(var(--tower) * 0.0175), 1.2rem);
+  font-weight: 600;
+  line-height: 1.42;
+}
+
+.room-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.room-caption {
+  position: relative;
+  margin-block: 12px 24px;
+  background: var(--paper);
+  box-shadow: 0 0 12px 16px var(--paper);
+}
+
+.level-first .room-caption {
+  margin-bottom: calc(var(--wall) + 4px);
+}
+
+.room-caption h3,
+.room-users {
+  font-size: clamp(1.5rem, 0.75vw + 1.2rem, 2.0625rem);
+  line-height: 1.15;
+}
+
+.room-caption > p {
+  margin-top: 12px;
+  line-height: 1.55;
+}
+
+.room-caption button {
+  margin-top: 20px;
+}
+
+/* A leader line from the words to the room they are about. */
+.room-caption:not(.room-count)::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0.95em;
+  left: calc(100% + 14px);
+  width: calc(var(--gap) + var(--wall) + 4px);
+  border-top: 1.25px solid var(--line);
+}
+
+.room-caption:not(.room-count)::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: calc(0.95em - 3px);
+  left: calc(100% + 14px + var(--gap) + var(--wall));
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+/* Where the first caption is taller than its room, the line leaves from the button instead. */
+@media (max-width: 88rem) {
+  .level-first .room-caption::after {
+    top: auto;
+    bottom: 22px;
+  }
+
+  .level-first .room-caption::before {
+    top: auto;
+    bottom: 19px;
+  }
+}
+
+/* The answer appears in the room, where you are already looking. */
+.room-result {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  left: calc(var(--wall) + 18px);
+  width: min(18em, 21.5%);
+  min-width: 176px;
+  padding: 9px 13px 10px;
+  border: 1.25px solid var(--line);
+  background: var(--color-parchment);
+  color: var(--color-obsidian);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  opacity: 0;
+}
+
+.level-first .room-result {
+  top: calc(var(--tower) * 0.355);
+  width: 19em;
+}
+
+.room-result.shown {
+  opacity: 1;
+  animation: room-said 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes room-said {
+  from {
+    opacity: 0;
+  }
+}
+
+.level-last .shaft {
+  padding-bottom: clamp(28px, 3.4vw, 56px);
+  border-bottom: var(--cut) solid var(--line);
+}
+
+.room-users {
+  font-size: clamp(2.25rem, 3.7vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.room-users span {
+  display: block;
+  margin-top: 0.2em;
+  font-size: 0.5em;
+}
+
+.room-count p:last-child {
+  min-height: 3em;
+}
+
+.scale {
+  padding-top: clamp(28px, 3.2vw, 52px);
+  color: var(--color-obsidian);
+}
+
+.scale h2 {
+  font-size: clamp(2rem, 3.8vw, 4.5rem);
+  line-height: 1.05;
+}
+
+.ruler {
+  --thumb: 24px;
+  position: relative;
+  margin-top: clamp(28px, 3vw, 44px);
+}
+
+.ruler input {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: grab;
+}
+
+.ruler input:active {
+  cursor: grabbing;
+}
+
+.ruler input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: 48px;
+  border: var(--cut) solid var(--color-obsidian);
+  border-radius: 0;
+  background: var(--color-parchment);
+  appearance: none;
+}
+
+.ruler input::-moz-range-thumb {
+  width: 20px;
+  height: 44px;
+  border: var(--cut) solid var(--color-obsidian);
+  border-radius: 0;
+  background: var(--color-parchment);
+}
+
+.ruler input:hover::-webkit-slider-thumb {
+  background: var(--color-obsidian);
+}
+
+.ruler-bar {
+  position: absolute;
+  top: 16px;
+  right: calc(var(--thumb) / 2);
+  left: calc(var(--thumb) / 2);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  height: 16px;
+  border: var(--cut) solid var(--color-obsidian);
+}
+
+.ruler-bar i {
+  background: var(--color-parchment);
+}
+
+.ruler-bar i:nth-child(odd) {
+  background: var(--color-obsidian);
+}
+
+.ruler ol {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px calc(var(--thumb) / 2) 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruler li {
+  display: flex;
+  width: 0;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.ruler li:first-child {
+  justify-content: flex-start;
+  translate: -4px;
+}
+
+.ruler li:last-child {
+  justify-content: flex-end;
+  translate: 10px;
+}
+
+.scale-hint {
+  margin-top: 18px;
+  font-weight: 600;
+}
+
+/* Piles into the rock. */
+.tower-piles > div {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 5%;
+}
+
+.tower-piles i {
+  width: clamp(14px, 2vw, 30px);
+  height: clamp(90px, 11vw, 170px);
+  border: var(--cut) solid var(--line);
+  border-top: 0;
+  background: var(--color-saffron);
+}
+
+.tower-piles i:nth-child(even) {
+  height: clamp(70px, 8vw, 126px);
+}
+
+@media (max-width: 60rem) {
+  .tower {
+    --tower: calc(100vw - 28px);
+    --wall: 14px;
+  }
+
+  .tower-grid {
+    display: flex;
+    flex-direction: column;
+    padding-inline: 14px;
+  }
+
+  .shaft {
+    order: -1;
+    padding-top: var(--wall);
+    padding-bottom: 0;
+  }
+
+  .level-first > .shaft {
+    padding-top: 0;
+  }
+
+  .level-first .shaft canvas {
+    aspect-ratio: 15.5 / 16;
+  }
+
+  .level-first > .tower-intro {
+    display: block;
+    order: -2;
+    padding: 30px 20px 10px;
+    border-inline: var(--cut) solid var(--line);
+    background: var(--color-saffron);
+  }
+
+  .tower-intro h2 {
+    width: auto;
+    font-size: clamp(2.25rem, 11vw, 4rem);
+  }
+
+  .tower-intro p {
+    width: auto;
+    margin-top: 16px;
+    font-size: 1.05rem;
+  }
+
+  .shaft .room-payments,
+  .shaft .room-secrets {
+    aspect-ratio: 15.5 / 14;
+  }
+
+  .shaft .room-data {
+    aspect-ratio: 15.5 / 15;
+  }
+
+  .shaft .room-crowd {
+    aspect-ratio: 13 / 21;
+  }
+
+  .room-text {
+    padding: 22px 20px 34px;
+    border-inline: var(--cut) solid var(--line);
+  }
+
+  .room-caption {
+    margin-block: 0;
+    box-shadow: none;
+  }
+
+  .room-caption::before,
+  .room-caption::after {
+    display: none;
+  }
+
+  .room-result,
+  .level-first .room-result {
+    top: calc(var(--wall) + 10px);
+    right: calc(var(--wall) + 12px);
+    left: calc(var(--wall) + 12px);
+    width: auto;
+    font-size: 0.9375rem;
+  }
+
+  .level-first .room-result {
+    top: 47%;
+  }
+
+  /* The count belongs with the scale, so it stays above the floors. */
+  .level-last .room-text {
+    order: -2;
+    padding-block: 8px 10px;
+  }
+
+  .room-count p:last-child {
+    min-height: 0;
+  }
+
+  .ruler li:nth-child(even) {
+    visibility: hidden;
+  }
+
+  .tower-piles {
+    padding-inline: 14px;
+  }
+}

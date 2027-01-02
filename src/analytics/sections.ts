@@ -5,7 +5,7 @@
  */
 
 /** Page order, which is also the order of the funnel. */
-export const SECTIONS = ['hero', 'journey', 'showcase', 'storm', 'about', 'projects', 'stack', 'contact'] as const
+export const SECTIONS = ['hero', 'journey', 'showcase', 'storm', 'breaks', 'about', 'experience', 'projects', 'stack', 'process', 'check', 'offers', 'faq', 'ask', 'contact'] as const
 
 /** A stay shorter than this is a scroll passing through. */
 const PASSING_SECONDS = 1
