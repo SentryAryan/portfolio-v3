@@ -296,6 +296,10 @@
     flex-direction: column;
     align-items: stretch;
     min-width: 13rem;
+    /* A phone held sideways is shorter than the menu. */
+    max-height: calc(100dvh - 5.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 1.25rem;
     opacity: 0;
     visibility: hidden;
